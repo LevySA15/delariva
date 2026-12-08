@@ -27,10 +27,10 @@ import {
   desmatricularAluno,
   matricularAluno,
   promoverDaListaEspera,
-  registrarPresenca,
   removerDaListaEspera,
   removerProfessor,
 } from "./actions";
+import { ChamadaForm } from "./chamada-form";
 
 export default async function TurmaDetailPage({
   params,
@@ -342,26 +342,7 @@ async function CheckinForm({
   const presencas = await getPresencasDaAula(supabase, aula.id);
   const presentesHoje = new Set(presencas.filter((p) => p.presente).map((p) => p.aluno_id));
 
-  return (
-    <form
-      action={registrarPresenca.bind(null, turmaId)}
-      className="space-y-1 rounded-lg border border-ink-900/10 bg-white p-4 shadow-sm"
-    >
-      {alunos.map((a) => (
-        <label
-          key={a.id}
-          className="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-ink-900/80 hover:bg-ink-950/[0.03]"
-        >
-          <input type="hidden" name="aluno_id" value={a.id} />
-          <input type="checkbox" name="presente" value={a.id} defaultChecked={presentesHoje.has(a.id)} className="h-4 w-4 accent-brand-600" />
-          {a.full_name}
-        </label>
-      ))}
-      <Button type="submit" size="sm" className="mt-2">
-        Salvar chamada
-      </Button>
-    </form>
-  );
+  return <ChamadaForm turmaId={turmaId} alunos={alunos} presentesIniciais={[...presentesHoje]} />;
 }
 
 async function HistoricoPresenca({

@@ -20,6 +20,17 @@ export function aulasDeHoje<T extends TurmaParaChamada>(turmas: T[], diaSemana: 
     );
 }
 
+/** "9 de 12 presentes" (singular só quando a turma tem um aluno). */
+export function textoPresentes(presentes: number, matriculados: number): string {
+  return `${presentes} de ${matriculados} ${matriculados === 1 ? "presente" : "presentes"}`;
+}
+
+/** Quantos dos alunos da lista foram marcados; ignora repetidos e ids que não estavam na lista. */
+export function contarPresentes(alunoIds: string[], marcados: string[]): number {
+  const lista = new Set(alunoIds);
+  return new Set(marcados.filter((id) => lista.has(id))).size;
+}
+
 export type ResumoChamada = {
   /** pendente: ninguém foi registrado hoje · registrada: já tem presenças · sem_alunos: não há quem chamar */
   estado: "pendente" | "registrada" | "sem_alunos";

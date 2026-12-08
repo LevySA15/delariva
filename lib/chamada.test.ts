@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aulasDeHoje, resumirChamada, type TurmaParaChamada } from "./chamada";
+import { aulasDeHoje, contarPresentes, resumirChamada, textoPresentes, type TurmaParaChamada } from "./chamada";
 
 const turma = (over: Partial<TurmaParaChamada>): TurmaParaChamada => ({
   id: "t1",
@@ -63,5 +63,27 @@ describe("resumirChamada", () => {
 
   it("turma sem alunos matriculados não tem chamada para fazer", () => {
     expect(resumirChamada({ matriculados: 0, registros: 0, presentes: 0 }).estado).toBe("sem_alunos");
+  });
+});
+
+describe("textoPresentes", () => {
+  it("escreve 'N de M presentes'", () => {
+    expect(textoPresentes(9, 12)).toBe("9 de 12 presentes");
+    expect(textoPresentes(0, 12)).toBe("0 de 12 presentes");
+  });
+
+  it("usa o singular quando a turma só tem um aluno", () => {
+    expect(textoPresentes(1, 1)).toBe("1 de 1 presente");
+    expect(textoPresentes(0, 1)).toBe("0 de 1 presente");
+  });
+});
+
+describe("contarPresentes", () => {
+  it("conta só quem estava na lista enviada, sem repetir e sem aceitar ids de fora", () => {
+    expect(contarPresentes(["a", "b", "c"], ["a", "c", "c", "intruso"])).toBe(2);
+  });
+
+  it("ninguém marcado = zero", () => {
+    expect(contarPresentes(["a", "b"], [])).toBe(0);
   });
 });

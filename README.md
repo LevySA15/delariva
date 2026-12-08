@@ -59,6 +59,10 @@ da semana de hoje (Brasília) e mostra "Fazer chamada" ou "N de M presentes". To
 turma (`/aulas/<id>#chamada`). O dono vê todas as turmas; os demais, só as que lecionam. A regra está em
 `lib/chamada.ts`; a leitura, em `lib/queries/chamada.ts` (só lê: não cria a aula do dia).
 
+"Salvar chamada" (`aulas/[turmaId]/chamada-form.tsx`) mostra "Salvando...", depois "Chamada salva: N de M
+presentes" ou o erro real do banco. O envio é por `onSubmit`, não por `<form action>`: no React 19 o `<form
+action>` reseta os checkboxes ao terminar (testado em navegador, voltavam ao estado de quando a página abriu).
+
 ## Fuso horário
 
 A academia usa `America/Sao_Paulo`. O servidor roda em UTC, então no app use sempre `lib/datas.ts`

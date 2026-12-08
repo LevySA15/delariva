@@ -31,6 +31,7 @@ import {
 import { getReceitaMensal } from "@/lib/queries/financeiro";
 import { getAlunosEmRisco } from "@/lib/queries/risco";
 import { getAulasDeHoje } from "@/lib/queries/chamada";
+import { textoPresentes } from "@/lib/chamada";
 import { Badge } from "@/components/ui/badge";
 import { LIMITE_PADRAO } from "@/lib/risco";
 
@@ -107,9 +108,7 @@ async function AulasDeHojeCard({ perfilId, ehDono }: { perfilId: string; ehDono:
             </div>
             {aula.resumo.estado === "pendente" && <Badge tone="warning">Fazer chamada</Badge>}
             {aula.resumo.estado === "registrada" && (
-              <Badge tone="success">
-                {aula.resumo.presentes} de {aula.resumo.matriculados} presentes
-              </Badge>
+              <Badge tone="success">{textoPresentes(aula.resumo.presentes, aula.resumo.matriculados)}</Badge>
             )}
             {aula.resumo.estado === "sem_alunos" && <Badge tone="neutral">Sem alunos</Badge>}
             <ChevronRight className="h-5 w-5 shrink-0 text-ink-900/30" />
