@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diasDesdeTimestamp, diasEntre, hojeISO, somarDias } from "./datas";
+import { diaDaSemana, diasDesdeTimestamp, diasEntre, hojeISO, somarDias } from "./datas";
 
 describe("hojeISO", () => {
   it("usa a data de Brasília, não a do servidor (UTC)", () => {
@@ -49,5 +49,19 @@ describe("diasDesdeTimestamp", () => {
 
   it("no mesmo dia é zero", () => {
     expect(diasDesdeTimestamp("2026-12-08T15:00:00Z", "2026-12-08")).toBe(0);
+  });
+});
+
+describe("diaDaSemana", () => {
+  it("0 = domingo ... 6 = sábado, igual ao dias_semana das turmas", () => {
+    expect(diaDaSemana("2026-12-06")).toBe(0); // domingo
+    expect(diaDaSemana("2026-12-07")).toBe(1); // segunda
+    expect(diaDaSemana("2026-12-08")).toBe(2); // terça
+    expect(diaDaSemana("2026-12-12")).toBe(6); // sábado
+  });
+
+  it("é uma data de calendário pura, sem depender do fuso", () => {
+    expect(diaDaSemana("2027-01-01")).toBe(5); // sexta
+    expect(diaDaSemana("2028-02-29")).toBe(2); // bissexto, terça
   });
 });

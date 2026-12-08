@@ -52,6 +52,13 @@ dias. O dono pode mandar um lembrete por push, um aluno por clique (no máximo u
 push só chega a quem instalou o app Android. A regra está em `lib/risco.ts`; a leitura, em
 `lib/queries/risco.ts`. Desenho e plano em `docs/superpowers/`.
 
+## Aulas de hoje
+
+Cartão no início da tela inicial de dono, professor e aluno-instrutor: lista as turmas ativas com aula no dia
+da semana de hoje (Brasília) e mostra "Fazer chamada" ou "N de M presentes". Tocar leva direto à chamada da
+turma (`/aulas/<id>#chamada`). O dono vê todas as turmas; os demais, só as que lecionam. A regra está em
+`lib/chamada.ts`; a leitura, em `lib/queries/chamada.ts` (só lê: não cria a aula do dia).
+
 ## Fuso horário
 
 A academia usa `America/Sao_Paulo`. O servidor roda em UTC, então no app use sempre `lib/datas.ts`
