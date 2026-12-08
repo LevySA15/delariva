@@ -36,6 +36,28 @@ Professor, Aluno, Aluno Menor ou Responsável). O primeiro usuário Dono deve
 ser criado assim mesmo; depois disso, o próprio Dono pode alterar o papel de
 qualquer usuário em **Configurações → Usuários**.
 
+## Testes
+
+```bash
+npm test
+```
+
+Roda o vitest nas regras puras de `lib/` (datas em fuso de Brasília e regra de alunos em risco). As telas e o
+banco não têm teste automatizado ainda.
+
+## Alunos em risco
+
+Tela `/aulas/em-risco` (dono e professor): matriculados em turma ativa sem presença há 7, 14 (padrão) ou 30
+dias. O dono pode mandar um lembrete por push, um aluno por clique (no máximo um a cada 3 dias por aluno); o
+push só chega a quem instalou o app Android. A regra está em `lib/risco.ts`; a leitura, em
+`lib/queries/risco.ts`. Desenho e plano em `docs/superpowers/`.
+
+## Fuso horário
+
+A academia usa `America/Sao_Paulo`. O servidor roda em UTC, então no app use sempre `lib/datas.ts`
+(`hojeISO()`) em vez de `new Date().getDate()`. No banco, a migration `0024` faz os lembretes automáticos e o
+check-in por QR usarem a data/hora de Brasília — aplique-a antes de publicar o app.
+
 ## Deploy (produção)
 
 Faça o deploy do app Next.js normalmente (ex: [Vercel](https://vercel.com)),
