@@ -1,11 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
+import { hojeISO } from "@/lib/datas";
 
 type DB = SupabaseClient<Database>;
 
+// Data de hoje em Brasília (o servidor roda em UTC).
 export function todayISO(): string {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  return hojeISO();
 }
 
 export async function listTurmas(supabase: DB) {

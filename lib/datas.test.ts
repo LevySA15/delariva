@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { diasEntre, hojeISO, somarDias } from "./datas";
+
+describe("hojeISO", () => {
+  it("usa a data de Brasília, não a do servidor (UTC)", () => {
+    // 01:30 UTC de 09/12 = 22:30 de 08/12 em Brasília
+    expect(hojeISO(new Date("2026-12-09T01:30:00Z"))).toBe("2026-12-08");
+  });
+
+  it("no meio do dia as duas datas coincidem", () => {
+    expect(hojeISO(new Date("2026-12-08T12:00:00Z"))).toBe("2026-12-08");
+  });
+
+  it("virada do ano em Brasília", () => {
+    expect(hojeISO(new Date("2027-01-01T02:59:00Z"))).toBe("2026-12-31");
+    expect(hojeISO(new Date("2027-01-01T03:00:00Z"))).toBe("2027-01-01");
+  });
+});
+
+describe("diasEntre", () => {
+  it("conta dias corridos", () => {
+    expect(diasEntre("2026-12-01", "2026-12-08")).toBe(7);
+  });
+
+  it("respeita ano bissexto", () => {
+    expect(diasEntre("2028-02-28", "2028-03-01")).toBe(2);
+  });
+
+  it("é negativo quando a data final é anterior", () => {
+    expect(diasEntre("2026-12-08", "2026-12-01")).toBe(-7);
+  });
+});
+
+describe("somarDias", () => {
+  it("cruza a virada de ano", () => {
+    expect(somarDias("2026-12-31", 1)).toBe("2027-01-01");
+  });
+
+  it("aceita dias negativos e cruza o mês", () => {
+    expect(somarDias("2026-03-01", -1)).toBe("2026-02-28");
+  });
+});
