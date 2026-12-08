@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { UserRole } from "@/lib/domain";
+import { caminhoInternoSeguro } from "@/lib/redirecionamento";
 
 export type AuthState = { error: string | null };
 
@@ -25,7 +26,8 @@ export async function login(_prevState: AuthState, formData: FormData): Promise<
     return { error: "Não foi possível entrar agora. Tente novamente em instantes." };
   }
 
-  redirect("/");
+  // Volta para onde a pessoa queria ir (ex.: o check-in do QR). Só caminhos internos; o resto vai para o início.
+  redirect(caminhoInternoSeguro(String(formData.get("next") ?? "")));
 }
 
 export async function signup(_prevState: AuthState, formData: FormData): Promise<AuthState> {
