@@ -31,10 +31,12 @@ npm run dev
 ```
 
 Abra [http://localhost:3000](http://localhost:3000). A primeira tela vai
-pedir login — crie uma conta em `/cadastro` escolhendo o perfil (Dono,
-Professor, Aluno, Aluno Menor ou Responsável). O primeiro usuário Dono deve
-ser criado assim mesmo; depois disso, o próprio Dono pode alterar o papel de
-qualquer usuário em **Configurações → Usuários**.
+pedir login — crie uma conta em `/cadastro` (Aluno, Aluno Menor ou
+Responsável; Dono e Professor não podem ser escolhidos ali, ver "Quem pode
+ser dono ou professor" abaixo). O **primeiro Dono** se cria direto no banco:
+cadastre a conta, confirme o e-mail e rode no SQL Editor
+`update profiles set role = 'dono' where email = '...';`. Depois disso, o
+próprio Dono altera o papel de qualquer usuário em **Configurações → Usuários**.
 
 ## Testes
 
