@@ -196,7 +196,7 @@ export default async function TurmaDetailPage({
       )}
 
       {podeFazerCheckin && (
-        <section>
+        <section id="chamada" className="scroll-mt-20">
           <h2 className="mb-3 flex items-center justify-between gap-2 font-display text-sm font-semibold uppercase tracking-wide text-ink-900/60">
             <span className="flex items-center gap-2">
               <CalendarCheck className="h-4 w-4 text-brand-600" />

@@ -27,6 +27,11 @@ export function diasEntre(deISO: string, ateISO: string): number {
   return Math.round((paraUTC(ateISO) - paraUTC(deISO)) / MS_POR_DIA);
 }
 
+/** Dia da semana de uma data YYYY-MM-DD: 0 = domingo ... 6 = sábado (o mesmo formato de `turmas.dias_semana`). */
+export function diaDaSemana(iso: string): number {
+  return new Date(paraUTC(iso)).getUTCDay();
+}
+
 /** Soma (ou subtrai, com número negativo) dias a uma data YYYY-MM-DD. */
 export function somarDias(iso: string, dias: number): string {
   return new Date(paraUTC(iso) + dias * MS_POR_DIA).toISOString().slice(0, 10);

@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Megaphone, Users, GraduationCap, Swords, Wallet, UserX, ChevronRight } from "lucide-react";
+import { Megaphone, Users, GraduationCap, Swords, Wallet, UserX, ChevronRight, CalendarCheck } from "lucide-react";
 import { requireProfile } from "@/lib/supabase/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { ROLE_LABELS, STATUS_MENSALIDADE_LABELS } from "@/lib/domain";
@@ -30,6 +30,8 @@ import {
 } from "@/lib/queries/dashboard";
 import { getReceitaMensal } from "@/lib/queries/financeiro";
 import { getAlunosEmRisco } from "@/lib/queries/risco";
+import { getAulasDeHoje } from "@/lib/queries/chamada";
+import { Badge } from "@/components/ui/badge";
 import { LIMITE_PADRAO } from "@/lib/risco";
 
 export default async function DashboardPage() {
@@ -40,6 +42,12 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-8">
       <PageHeader title={`Olá, ${profile.full_name.split(" ")[0]}`} subtitle={ROLE_LABELS[profile.role]} showBack={false} />
+
+      {profile.role !== "responsavel" && (
+        <Suspense fallback={null}>
+          <AulasDeHojeCard perfilId={profile.id} ehDono={profile.role === "dono"} />
+        </Suspense>
+      )}
 
       {profile.role === "dono" && <DonoStats />}
       {profile.role === "professor" && <ProfessorStats professorId={profile.id} />}
@@ -65,6 +73,48 @@ export default async function DashboardPage() {
             ))}
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+// Atalho para a chamada: quem dá aula vê as turmas de hoje e toca direto na lista de presença.
+// Alunos só veem o cartão se forem instrutores de alguma turma; se a leitura falhar o cartão some.
+async function AulasDeHojeCard({ perfilId, ehDono }: { perfilId: string; ehDono: boolean }) {
+  const supabase = await createClient();
+  let resultado: Awaited<ReturnType<typeof getAulasDeHoje>>;
+  try {
+    resultado = await getAulasDeHoje(supabase, { perfilId, ehDono });
+  } catch {
+    return null;
+  }
+  if (resultado.aulas.length === 0) return null;
+
+  return (
+    <div>
+      <h2 className="mb-3 flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-wide text-ink-900/60">
+        <CalendarCheck className="h-4 w-4 text-brand-600" />
+        Aulas de hoje
+      </h2>
+      <div className="space-y-2">
+        {resultado.aulas.map((aula) => (
+          <CardLink key={aula.id} href={`/aulas/${aula.id}#chamada`} className="flex items-center gap-3 p-4">
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-semibold text-ink-950">{aula.nome}</p>
+              <p className="text-xs text-ink-900/50">
+                {aula.horarioInicio.slice(0, 5)} às {aula.horarioFim.slice(0, 5)}
+              </p>
+            </div>
+            {aula.resumo.estado === "pendente" && <Badge tone="warning">Fazer chamada</Badge>}
+            {aula.resumo.estado === "registrada" && (
+              <Badge tone="success">
+                {aula.resumo.presentes} de {aula.resumo.matriculados} presentes
+              </Badge>
+            )}
+            {aula.resumo.estado === "sem_alunos" && <Badge tone="neutral">Sem alunos</Badge>}
+            <ChevronRight className="h-5 w-5 shrink-0 text-ink-900/30" />
+          </CardLink>
+        ))}
       </div>
     </div>
   );
