@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getOrCreateAulaHoje } from "@/lib/queries/turmas";
-import { contarPresentes } from "@/lib/chamada";
+import { contarPresentes, planejarGravacao } from "@/lib/chamada";
 
 export async function adicionarProfessor(turmaId: string, formData: FormData) {
   const professorId = String(formData.get("professor_id") ?? "");
@@ -122,9 +122,13 @@ export type ChamadaState = {
   success?: boolean;
   presentes?: number;
   total?: number;
+  /** Quem está presente hoje, lido do banco depois de salvar (inclui check-ins por QR feitos nesse meio tempo). */
+  presentesIds?: string[];
 };
 
-// Usada com useActionState(registrarPresenca.bind(null, turmaId), ...): o React passa (estadoAnterior, formData).
+// Usada com a ação do formulário da chamada: recebe (estadoAnterior, formData).
+// Só o que o professor mexeu ("alterado") é gravado por cima. Quem ele não mexeu só ganha registro se ainda
+// não tiver um: assim um check-in por QR feito depois que a página abriu não é desfeito por uma lista antiga.
 // Devolve o resultado real do banco para a tela confirmar (ou avisar que não salvou).
 export async function registrarPresenca(
   turmaId: string,
@@ -133,9 +137,10 @@ export async function registrarPresenca(
   const alunoIds = formData.getAll("aluno_id").map((v) => String(v));
   if (alunoIds.length === 0) return { error: "Não há alunos na lista para salvar." };
 
-  const marcados = formData.getAll("presente").map((v) => String(v));
-  const presentes = new Set(marcados);
+  const marcados = new Set(formData.getAll("presente").map((v) => String(v)));
+  const alterados = new Set(formData.getAll("alterado").map((v) => String(v)));
 
+  let presentesNoBanco: string[];
   try {
     const supabase = await createClient();
     const {
@@ -144,15 +149,35 @@ export async function registrarPresenca(
 
     const aula = await getOrCreateAulaHoje(supabase, turmaId, user?.id ?? null);
 
-    const rows = alunoIds.map((alunoId) => ({
-      aula_id: aula.id,
-      aluno_id: alunoId,
-      presente: presentes.has(alunoId),
-      registrado_por: user?.id ?? null,
-    }));
+    const plano = planejarGravacao(alunoIds, marcados, alterados);
+    const paraLinhas = (linhas: { alunoId: string; presente: boolean }[]) =>
+      linhas.map((l) => ({
+        aula_id: aula.id,
+        aluno_id: l.alunoId,
+        presente: l.presente,
+        registrado_por: user?.id ?? null,
+      }));
+    const mexidos = paraLinhas(plano.sobrescrever);
+    const intactos = paraLinhas(plano.soInserir);
 
-    const { error } = await supabase.from("presencas").upsert(rows, { onConflict: "aula_id,aluno_id" });
+    if (mexidos.length > 0) {
+      const { error } = await supabase.from("presencas").upsert(mexidos, { onConflict: "aula_id,aluno_id" });
+      if (error) throw error;
+    }
+    if (intactos.length > 0) {
+      const { error } = await supabase
+        .from("presencas")
+        .upsert(intactos, { onConflict: "aula_id,aluno_id", ignoreDuplicates: true });
+      if (error) throw error;
+    }
+
+    const { data, error } = await supabase
+      .from("presencas")
+      .select("aluno_id")
+      .eq("aula_id", aula.id)
+      .eq("presente", true);
     if (error) throw error;
+    presentesNoBanco = (data ?? []).map((p) => p.aluno_id);
   } catch (err) {
     console.error("registrarPresenca falhou", err);
     return { error: "Não foi possível salvar a chamada. Confira a conexão e tente de novo." };
@@ -160,5 +185,12 @@ export async function registrarPresenca(
 
   revalidatePath(`/aulas/${turmaId}`);
   revalidatePath("/");
-  return { error: null, success: true, presentes: contarPresentes(alunoIds, marcados), total: alunoIds.length };
+  const naLista = new Set(alunoIds);
+  return {
+    error: null,
+    success: true,
+    presentes: contarPresentes(alunoIds, presentesNoBanco),
+    total: alunoIds.length,
+    presentesIds: presentesNoBanco.filter((id) => naLista.has(id)),
+  };
 }
