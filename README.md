@@ -68,6 +68,15 @@ desfazia os check-ins feitos depois que a página abriu. Há também "Marcar tod
 presentes" ou o erro real do banco. O envio é por `onSubmit`, não por `<form action>`: no React 19 o `<form
 action>` reseta os checkboxes ao terminar (testado em navegador, voltavam ao estado de quando a página abriu).
 
+## Login e volta para onde a pessoa ia
+
+Quem escaneia o QR do check-in com a câmera do celular abre o navegador, onde em geral não está logado. O
+proxy (`lib/supabase/middleware.ts`) manda para `/login?next=<destino>` e, depois de entrar, a ação de login
+volta para o destino (antes caía na tela inicial e o aluno tinha de escanear de novo). O destino vem da URL,
+então só passa caminho interno: `lib/redirecionamento.ts` recusa `//`, `\`, caracteres de controle, outros
+sites e as telas de login/cadastro (evita redirecionamento aberto e laço). O parâmetro interno `_rsc` do Next
+é removido do destino. Quem ainda não tem conta passa pelo cadastro e volta ao QR manualmente (não coberto).
+
 ## Fuso horário
 
 A academia usa `America/Sao_Paulo`. O servidor roda em UTC, então no app use sempre `lib/datas.ts`

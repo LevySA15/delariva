@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
 import { login, type AuthState } from "../actions";
 
@@ -11,9 +12,12 @@ const inputClass =
 
 export function LoginForm() {
   const [state, formAction, pending] = useActionState(login, initialState);
+  // Para onde voltar depois de entrar (ex.: o check-in do QR). A ação confere que é um caminho interno.
+  const next = useSearchParams().get("next") ?? "";
 
   return (
     <form action={formAction} className="space-y-4">
+      <input type="hidden" name="next" value={next} />
       <h2 className="font-display text-lg font-semibold uppercase tracking-wide text-white">Entrar</h2>
 
       <div className="space-y-1.5">
