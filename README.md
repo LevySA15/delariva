@@ -59,6 +59,11 @@ da semana de hoje (Brasília) e mostra "Fazer chamada" ou "N de M presentes". To
 turma (`/aulas/<id>#chamada`). O dono vê todas as turmas; os demais, só as que lecionam. A regra está em
 `lib/chamada.ts`; a leitura, em `lib/queries/chamada.ts` (só lê: não cria a aula do dia).
 
+A chamada convive com o check-in por QR: a lista se atualiza ao voltar para a aba e a cada 30 s (os check-ins
+aparecem marcados sozinhos), e "Salvar chamada" só grava por cima quem o professor mexeu; os demais só ganham
+registro se ainda não tiverem (`planejarGravacao` em `lib/chamada.ts`). Antes, uma lista antiga na tela
+desfazia os check-ins feitos depois que a página abriu. Há também "Marcar todos" e o contador de marcados.
+
 "Salvar chamada" (`aulas/[turmaId]/chamada-form.tsx`) mostra "Salvando...", depois "Chamada salva: N de M
 presentes" ou o erro real do banco. O envio é por `onSubmit`, não por `<form action>`: no React 19 o `<form
 action>` reseta os checkboxes ao terminar (testado em navegador, voltavam ao estado de quando a página abriu).

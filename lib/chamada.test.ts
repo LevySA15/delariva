@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { aulasDeHoje, contarPresentes, resumirChamada, textoPresentes, type TurmaParaChamada } from "./chamada";
+import {
+  aulasDeHoje,
+  contarPresentes,
+  idsAlterados,
+  mesclarComServidor,
+  planejarGravacao,
+  resumirChamada,
+  textoPresentes,
+  type ListaChamada,
+  type TurmaParaChamada,
+} from "./chamada";
 
 const turma = (over: Partial<TurmaParaChamada>): TurmaParaChamada => ({
   id: "t1",
@@ -85,5 +95,100 @@ describe("contarPresentes", () => {
 
   it("ninguém marcado = zero", () => {
     expect(contarPresentes(["a", "b"], [])).toBe(0);
+  });
+});
+
+const lista = (marcados: string[], base: string[]): ListaChamada => ({
+  marcados: new Set(marcados),
+  base: new Set(base),
+});
+
+describe("idsAlterados", () => {
+  it("nada mexido = nenhum aluno alterado", () => {
+    expect(idsAlterados(["a", "b", "c"], lista(["a"], ["a"]))).toEqual([]);
+  });
+
+  it("devolve quem foi marcado e quem foi desmarcado em relação ao que a tela mostrava", () => {
+    // a estava presente e foi desmarcado; b não estava e foi marcado; c ficou como estava
+    expect(idsAlterados(["a", "b", "c"], lista(["b"], ["a"]))).toEqual(["a", "b"]);
+  });
+
+  it("segue a ordem da lista de alunos", () => {
+    expect(idsAlterados(["c", "b", "a"], lista(["a", "b", "c"], []))).toEqual(["c", "b", "a"]);
+  });
+});
+
+describe("planejarGravacao", () => {
+  it("o que o professor mexeu é sobrescrito; o resto só entra se ainda não existir registro", () => {
+    const plano = planejarGravacao(["a", "b", "c"], new Set(["a", "c"]), new Set(["a"]));
+    expect(plano.sobrescrever).toEqual([{ alunoId: "a", presente: true }]);
+    expect(plano.soInserir).toEqual([
+      { alunoId: "b", presente: false },
+      { alunoId: "c", presente: true },
+    ]);
+  });
+
+  it("desmarcar alguém é uma alteração: grava falta por cima", () => {
+    const plano = planejarGravacao(["a", "b"], new Set(["b"]), new Set(["a"]));
+    expect(plano.sobrescrever).toEqual([{ alunoId: "a", presente: false }]);
+  });
+
+  it("nada mexido: tudo vai como 'só inserir' (um check-in por QR já gravado fica intacto)", () => {
+    const plano = planejarGravacao(["a", "b"], new Set(), new Set());
+    expect(plano.sobrescrever).toEqual([]);
+    expect(plano.soInserir).toHaveLength(2);
+  });
+
+  it("ids alterados que não estão na lista são ignorados", () => {
+    const plano = planejarGravacao(["a"], new Set(["a"]), new Set(["intruso"]));
+    expect(plano.sobrescrever).toEqual([]);
+    expect(plano.soInserir).toEqual([{ alunoId: "a", presente: true }]);
+  });
+
+  it("todo aluno da lista aparece exatamente uma vez, em uma das duas listas", () => {
+    const plano = planejarGravacao(["a", "b", "c", "d"], new Set(["b"]), new Set(["a", "d"]));
+    const todos = [...plano.sobrescrever, ...plano.soInserir].map((l) => l.alunoId).sort();
+    expect(todos).toEqual(["a", "b", "c", "d"]);
+  });
+});
+
+describe("mesclarComServidor", () => {
+  const alunos = ["a", "b", "c"];
+
+  it("aluno que o professor não mexeu adota o que o servidor tem (check-in por QR aparece na tela)", () => {
+    const r = mesclarComServidor(alunos, lista([], []), new Set(["b"]));
+    expect([...r.marcados]).toEqual(["b"]);
+    expect([...r.base]).toEqual(["b"]);
+  });
+
+  it("aluno que o professor marcou à mão continua marcado e segue como alterado", () => {
+    const r = mesclarComServidor(alunos, lista(["a"], []), new Set(["b"]));
+    expect([...r.marcados].sort()).toEqual(["a", "b"]);
+    expect(idsAlterados(alunos, r)).toEqual(["a"]);
+  });
+
+  it("professor desmarcou quem o servidor diz presente: a escolha dele vale e segue como alterada", () => {
+    const r = mesclarComServidor(alunos, lista([], ["b"]), new Set(["b"]));
+    expect([...r.marcados]).toEqual([]);
+    expect(idsAlterados(alunos, r)).toEqual(["b"]);
+  });
+
+  it("depois de salvar (servidor igual à escolha do professor) nada fica alterado", () => {
+    const r = mesclarComServidor(alunos, lista(["a", "c"], ["b"]), new Set(["a", "c"]));
+    expect([...r.marcados].sort()).toEqual(["a", "c"]);
+    expect(idsAlterados(alunos, r)).toEqual([]);
+  });
+
+  it("ids que não estão na lista de alunos são ignorados", () => {
+    const r = mesclarComServidor(alunos, lista([], []), new Set(["b", "de-fora"]));
+    expect([...r.marcados]).toEqual(["b"]);
+    expect([...r.base]).toEqual(["b"]);
+  });
+
+  it("não altera as entradas", () => {
+    const entrada = lista(["a"], []);
+    mesclarComServidor(alunos, entrada, new Set(["b"]));
+    expect([...entrada.marcados]).toEqual(["a"]);
+    expect([...entrada.base]).toEqual([]);
   });
 });
