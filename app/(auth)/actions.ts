@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import type { UserRole } from "@/lib/domain";
+import { perfilDeCadastro } from "@/lib/cadastro";
 import { caminhoInternoSeguro } from "@/lib/redirecionamento";
 
 export type AuthState = { error: string | null };
@@ -34,7 +34,8 @@ export async function signup(_prevState: AuthState, formData: FormData): Promise
   const email = String(formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
   const fullName = String(formData.get("full_name") ?? "");
-  const role = String(formData.get("role") ?? "aluno") as UserRole;
+  // Só perfis de público; dono e professor são concedidos pelo dono depois (e o banco também barra).
+  const role = perfilDeCadastro(formData.get("role"));
   const birthDate = String(formData.get("birth_date") ?? "");
 
   if (password.length < 6) {

@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { signup, type AuthState } from "../actions";
-import { ROLE_LABELS, type UserRole } from "@/lib/domain";
+import { ROLE_LABELS } from "@/lib/domain";
+import { PERFIS_DE_CADASTRO, type PerfilDeCadastro } from "@/lib/cadastro";
 
 const initialState: AuthState = { error: null };
-
-const ROLE_OPTIONS: UserRole[] = ["aluno", "aluno_menor", "responsavel", "professor", "dono"];
 
 const inputClass =
   "w-full rounded-md border border-white/10 bg-ink-950 px-3 py-2 text-white outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30";
@@ -15,7 +14,7 @@ const labelClass = "text-xs font-semibold uppercase tracking-wide text-white/40"
 
 export default function CadastroPage() {
   const [state, formAction, pending] = useActionState(signup, initialState);
-  const [role, setRole] = useState<UserRole>("aluno");
+  const [role, setRole] = useState<PerfilDeCadastro>("aluno");
 
   return (
     <form action={formAction} className="space-y-4">
@@ -50,15 +49,18 @@ export default function CadastroPage() {
           id="role"
           name="role"
           value={role}
-          onChange={(e) => setRole(e.target.value as UserRole)}
+          onChange={(e) => setRole(e.target.value as PerfilDeCadastro)}
           className={inputClass}
         >
-          {ROLE_OPTIONS.map((r) => (
+          {PERFIS_DE_CADASTRO.map((r) => (
             <option key={r} value={r}>
               {ROLE_LABELS[r]}
             </option>
           ))}
         </select>
+        <p className="text-xs text-white/30">
+          Vai dar aula? Crie a conta como Aluno e peça ao dono da academia para liberar seu acesso de professor.
+        </p>
       </div>
 
       {role === "aluno_menor" && (
