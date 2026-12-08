@@ -77,6 +77,17 @@ então só passa caminho interno: `lib/redirecionamento.ts` recusa `//`, `\`, ca
 sites e as telas de login/cadastro (evita redirecionamento aberto e laço). O parâmetro interno `_rsc` do Next
 é removido do destino. Quem ainda não tem conta passa pelo cadastro e volta ao QR manualmente (não coberto).
 
+## Quem pode ser dono ou professor
+
+Ninguém vira dono ou professor sozinho. Quem cria conta em `/cadastro` escolhe só entre aluno, aluno menor e
+responsável (`lib/cadastro.ts`); o dono dá o acesso de professor (ou outro dono) em Configurações > Usuários.
+Quem realmente segura é o banco (migration `0026`), porque a chave pública permite chamar o cadastro e editar
+o próprio perfil sem passar pela tela: `handle_new_user` só aceita esses três perfis (qualquer outro valor vira
+aluno) e o gatilho `profiles_proteger_colunas` impede que quem não é dono mude `role`, `desconto_percentual`,
+`dia_vencimento` ou `recebe_pagamento` (nome, telefone, bio etc. continuam livres). Escrita sem usuário logado
+(SQL Editor, chave de serviço, cron) passa, então o **primeiro dono** ou uma conta de teste de outro perfil se
+cria direto no banco: cadastre a conta normalmente e rode `update profiles set role = 'dono' where email = '...'`.
+
 ## Fuso horário
 
 A academia usa `America/Sao_Paulo`. O servidor roda em UTC, então no app use sempre `lib/datas.ts`
