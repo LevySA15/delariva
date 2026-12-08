@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getOrCreateAulaHoje } from "@/lib/queries/turmas";
+import { contarPresentes } from "@/lib/chamada";
 
 export async function adicionarProfessor(turmaId: string, formData: FormData) {
   const professorId = String(formData.get("professor_id") ?? "");
@@ -116,28 +117,48 @@ export async function atualizarCapacidade(turmaId: string, formData: FormData) {
   revalidatePath(`/aulas/${turmaId}`);
 }
 
-export async function registrarPresenca(turmaId: string, formData: FormData) {
-  const supabase = await createClient();
+export type ChamadaState = {
+  error: string | null;
+  success?: boolean;
+  presentes?: number;
+  total?: number;
+};
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const aula = await getOrCreateAulaHoje(supabase, turmaId, user?.id ?? null);
-
+// Usada com useActionState(registrarPresenca.bind(null, turmaId), ...): o React passa (estadoAnterior, formData).
+// Devolve o resultado real do banco para a tela confirmar (ou avisar que não salvou).
+export async function registrarPresenca(
+  turmaId: string,
+  ...[, formData]: [ChamadaState, FormData]
+): Promise<ChamadaState> {
   const alunoIds = formData.getAll("aluno_id").map((v) => String(v));
-  const presentes = new Set(formData.getAll("presente").map((v) => String(v)));
+  if (alunoIds.length === 0) return { error: "Não há alunos na lista para salvar." };
 
-  const rows = alunoIds.map((alunoId) => ({
-    aula_id: aula.id,
-    aluno_id: alunoId,
-    presente: presentes.has(alunoId),
-    registrado_por: user?.id ?? null,
-  }));
+  const marcados = formData.getAll("presente").map((v) => String(v));
+  const presentes = new Set(marcados);
 
-  if (rows.length > 0) {
-    await supabase.from("presencas").upsert(rows, { onConflict: "aula_id,aluno_id" });
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    const aula = await getOrCreateAulaHoje(supabase, turmaId, user?.id ?? null);
+
+    const rows = alunoIds.map((alunoId) => ({
+      aula_id: aula.id,
+      aluno_id: alunoId,
+      presente: presentes.has(alunoId),
+      registrado_por: user?.id ?? null,
+    }));
+
+    const { error } = await supabase.from("presencas").upsert(rows, { onConflict: "aula_id,aluno_id" });
+    if (error) throw error;
+  } catch (err) {
+    console.error("registrarPresenca falhou", err);
+    return { error: "Não foi possível salvar a chamada. Confira a conexão e tente de novo." };
   }
 
   revalidatePath(`/aulas/${turmaId}`);
+  revalidatePath("/");
+  return { error: null, success: true, presentes: contarPresentes(alunoIds, marcados), total: alunoIds.length };
 }
