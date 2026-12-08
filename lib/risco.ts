@@ -7,6 +7,8 @@ import { diasEntre, somarDias } from "./datas";
 export const JANELA_DIAS = 120;
 export const LIMITE_PADRAO = 14;
 export const LIMITES_DISPONIVEIS = [7, 14, 30] as const;
+/** Intervalo mínimo (dias de calendário) entre dois lembretes de ausência para o mesmo aluno. */
+export const DIAS_ENTRE_LEMBRETES = 3;
 const LIMITE_MIN = 7;
 const LIMITE_MAX = 90;
 
@@ -47,6 +49,11 @@ export function parseLimiteDias(valor: string | undefined): number {
 /** Quando a maioria aparece "em risco", o problema costuma ser a chamada não registrada ou um recesso. */
 export function excessoDeRisco(emRisco: number, totalAtivos: number): boolean {
   return totalAtivos >= 5 && emRisco * 100 >= totalAtivos * 60;
+}
+
+/** `diasDesdeUltimo` = dias desde o último lembrete de ausência desse aluno, ou null se nunca houve. */
+export function podeEnviarLembrete(diasDesdeUltimo: number | null): boolean {
+  return diasDesdeUltimo === null || diasDesdeUltimo >= DIAS_ENTRE_LEMBRETES;
 }
 
 type Agrupado = {

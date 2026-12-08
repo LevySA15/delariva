@@ -6,6 +6,8 @@ import {
   JANELA_DIAS,
   LIMITE_PADRAO,
   parseLimiteDias,
+  podeEnviarLembrete,
+  DIAS_ENTRE_LEMBRETES,
   type MatriculaRisco,
   type PresencaRisco,
 } from "./risco";
@@ -194,5 +196,19 @@ describe("excessoDeRisco", () => {
   it("não avisa com poucos alunos, mesmo que todos estejam em risco", () => {
     expect(excessoDeRisco(4, 4)).toBe(false);
     expect(excessoDeRisco(0, 0)).toBe(false);
+  });
+});
+
+describe("podeEnviarLembrete", () => {
+  it("libera quando nunca houve lembrete", () => {
+    expect(podeEnviarLembrete(null)).toBe(true);
+  });
+
+  it("bloqueia nos primeiros 3 dias e libera a partir do 3º", () => {
+    expect(DIAS_ENTRE_LEMBRETES).toBe(3);
+    expect(podeEnviarLembrete(0)).toBe(false);
+    expect(podeEnviarLembrete(2)).toBe(false);
+    expect(podeEnviarLembrete(3)).toBe(true);
+    expect(podeEnviarLembrete(10)).toBe(true);
   });
 });

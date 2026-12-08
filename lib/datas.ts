@@ -31,3 +31,8 @@ export function diasEntre(deISO: string, ateISO: string): number {
 export function somarDias(iso: string, dias: number): string {
   return new Date(paraUTC(iso) + dias * MS_POR_DIA).toISOString().slice(0, 10);
 }
+
+/** Dias de calendário (em Brasília) entre um timestamp do banco (created_at) e a data `hoje`. */
+export function diasDesdeTimestamp(timestampISO: string, hoje: string): number {
+  return diasEntre(hojeISO(new Date(timestampISO)), hoje);
+}

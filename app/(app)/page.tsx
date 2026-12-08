@@ -1,4 +1,5 @@
-import { Megaphone, Users, GraduationCap, Swords, Wallet } from "lucide-react";
+import { Suspense } from "react";
+import { Megaphone, Users, GraduationCap, Swords, Wallet, UserX, ChevronRight } from "lucide-react";
 import { requireProfile } from "@/lib/supabase/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { ROLE_LABELS, STATUS_MENSALIDADE_LABELS } from "@/lib/domain";
@@ -28,6 +29,8 @@ import {
   getProfessorStats,
 } from "@/lib/queries/dashboard";
 import { getReceitaMensal } from "@/lib/queries/financeiro";
+import { getAlunosEmRisco } from "@/lib/queries/risco";
+import { LIMITE_PADRAO } from "@/lib/risco";
 
 export default async function DashboardPage() {
   const profile = await requireProfile();
@@ -109,6 +112,10 @@ async function DonoStats() {
         />
       </div>
 
+      <Suspense fallback={<div className="h-[74px] animate-pulse rounded-lg bg-ink-950/[0.05]" />}>
+        <AlunosEmRiscoCard />
+      </Suspense>
+
       <PopupTrigger
         title="Receita paga · últimos 6 meses"
         href="/financeiro/relatorio"
@@ -122,6 +129,37 @@ async function DonoStats() {
         </Card>
       </PopupTrigger>
     </div>
+  );
+}
+
+// Lê presenças da janela inteira, por isso fica num Suspense: não segura o resto do painel.
+// Se a leitura falhar o cartão some em silêncio (a tela completa mostra o erro).
+async function AlunosEmRiscoCard() {
+  const supabase = await createClient();
+  let resultado: Awaited<ReturnType<typeof getAlunosEmRisco>>;
+  try {
+    resultado = await getAlunosEmRisco(supabase, { limiteDias: LIMITE_PADRAO });
+  } catch {
+    return null;
+  }
+  const { emRisco, totalAtivos } = resultado;
+
+  return (
+    <CardLink href="/aulas/em-risco" className="flex items-center gap-4 p-4">
+      <UserX className="h-6 w-6 shrink-0 text-brand-600" strokeWidth={2} />
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-semibold uppercase tracking-wide text-ink-900/50">Alunos em risco</p>
+        <p className="font-display text-xl font-bold text-ink-950">
+          {emRisco.length === 0
+            ? "Ninguém parado"
+            : `${emRisco.length} ${emRisco.length === 1 ? "aluno" : "alunos"} sem treinar`}
+        </p>
+        <p className="text-xs text-ink-900/40">
+          há {LIMITE_PADRAO} dias ou mais · de {totalAtivos} matriculados
+        </p>
+      </div>
+      <ChevronRight className="h-5 w-5 shrink-0 text-ink-900/30" />
+    </CardLink>
   );
 }
 
