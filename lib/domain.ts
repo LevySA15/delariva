@@ -148,5 +148,6 @@ export const TIPO_NOTIFICACAO_LABELS: Record<string, string> = {
   mensagem: "Mensagem",
   mural: "Mural",
   aula: "Lembrete de aula",
+  ausencia: "Aluno ausente",
   personalizada: "Personalizada",
 };

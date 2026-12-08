@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diasEntre, hojeISO, somarDias } from "./datas";
+import { diasDesdeTimestamp, diasEntre, hojeISO, somarDias } from "./datas";
 
 describe("hojeISO", () => {
   it("usa a data de Brasília, não a do servidor (UTC)", () => {
@@ -38,5 +38,16 @@ describe("somarDias", () => {
 
   it("aceita dias negativos e cruza o mês", () => {
     expect(somarDias("2026-03-01", -1)).toBe("2026-02-28");
+  });
+});
+
+describe("diasDesdeTimestamp", () => {
+  it("conta dias de calendário de Brasília, não horas corridas", () => {
+    // 23:30 de 05/12 em Brasília (02:30 UTC de 06/12) até 00:10 de 08/12 = 3 dias de calendário
+    expect(diasDesdeTimestamp("2026-12-06T02:30:00Z", "2026-12-08")).toBe(3);
+  });
+
+  it("no mesmo dia é zero", () => {
+    expect(diasDesdeTimestamp("2026-12-08T15:00:00Z", "2026-12-08")).toBe(0);
   });
 });
