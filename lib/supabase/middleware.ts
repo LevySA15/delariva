@@ -1,9 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "./database.types";
-import { caminhoInternoSeguro, urlDeLogin } from "@/lib/redirecionamento";
-
-const PUBLIC_PATHS = ["/login", "/cadastro", "/confirme-email"];
+import { caminhoInternoSeguro, tipoDeRota, urlDeLogin } from "@/lib/redirecionamento";
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
@@ -33,7 +31,14 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isPublicPath = PUBLIC_PATHS.some((path) => request.nextUrl.pathname.startsWith(path));
+  const tipo = tipoDeRota(request.nextUrl.pathname);
+
+  // Link do e-mail (ex.: /auth/confirmar): quem clica pode estar logado ou não, e a página precisa abrir nos dois casos.
+  if (tipo === "link-de-autenticacao") {
+    return supabaseResponse;
+  }
+
+  const isPublicPath = tipo === "publica";
 
   if (!user && !isPublicPath) {
     // Guarda para onde a pessoa queria ir (ex.: o check-in do QR) para voltar depois do login.

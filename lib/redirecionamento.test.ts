@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { caminhoInternoSeguro, urlDeLogin } from "./redirecionamento";
+import { caminhoInternoSeguro, tipoDeRota, urlDeLogin } from "./redirecionamento";
 
 describe("caminhoInternoSeguro", () => {
   it("aceita caminhos internos, com query e hash", () => {
@@ -35,6 +35,7 @@ describe("caminhoInternoSeguro", () => {
     expect(caminhoInternoSeguro("/login?next=/x")).toBe("/");
     expect(caminhoInternoSeguro("/cadastro")).toBe("/");
     expect(caminhoInternoSeguro("/confirme-email?email=a%40b.com")).toBe("/");
+    expect(caminhoInternoSeguro("/esqueci-senha")).toBe("/");
   });
 
   it("não confunde caminhos que só começam parecido", () => {
@@ -57,5 +58,28 @@ describe("urlDeLogin", () => {
     expect(urlDeLogin("/", "")).toBe("/login");
     expect(urlDeLogin("/login", "")).toBe("/login");
     expect(urlDeLogin("//evil.com", "")).toBe("/login");
+  });
+});
+
+describe("tipoDeRota", () => {
+  it("telas de entrada são públicas", () => {
+    for (const caminho of ["/login", "/cadastro", "/confirme-email", "/esqueci-senha", "/login/", "/confirme-email/x"]) {
+      expect(tipoDeRota(caminho)).toBe("publica");
+    }
+  });
+
+  it("o link do e-mail (/auth/...) não é redirecionado nem logado nem deslogado", () => {
+    expect(tipoDeRota("/auth/confirmar")).toBe("link-de-autenticacao");
+    expect(tipoDeRota("/auth")).toBe("link-de-autenticacao");
+  });
+
+  it("criar a nova senha exige sessão (a do link do e-mail)", () => {
+    expect(tipoDeRota("/redefinir-senha")).toBe("privada");
+  });
+
+  it("o resto é privado, inclusive nomes que só começam parecido", () => {
+    for (const caminho of ["/", "/aulas", "/checkin/abc", "/loginx", "/login-ajuda", "/cadastro-teste", "/authors", "/esqueci-senhas"]) {
+      expect(tipoDeRota(caminho)).toBe("privada");
+    }
   });
 });
