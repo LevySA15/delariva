@@ -34,7 +34,8 @@ export async function updateSession(request: NextRequest) {
   const tipo = tipoDeRota(request.nextUrl.pathname);
 
   // Link do e-mail (ex.: /auth/confirmar): quem clica pode estar logado ou não, e a página precisa abrir nos dois casos.
-  if (tipo === "link-de-autenticacao") {
+  // O mesmo vale para os documentos legais (/termos e /privacidade): abrem logado ou não.
+  if (tipo === "link-de-autenticacao" || tipo === "aberta") {
     return supabaseResponse;
   }
 
