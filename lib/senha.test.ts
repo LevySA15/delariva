@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mensagemDeErroDeSenha, normalizarEmail, origemDoSite, SENHA_MINIMA, validarNovaSenha } from "./senha";
+import { interpretarLink, mensagemDeErroDeSenha, normalizarEmail, origemDoSite, SENHA_MINIMA, validarNovaSenha } from "./senha";
 
 describe("validarNovaSenha", () => {
   it("aceita senha com o mínimo de caracteres e confirmação igual", () => {
@@ -102,5 +102,36 @@ describe("mensagemDeErroDeSenha", () => {
     const generica = "Não foi possível agora. Tente novamente em instantes.";
     expect(mensagemDeErroDeSenha("unexpected_failure")).toBe(generica);
     expect(mensagemDeErroDeSenha(undefined)).toBe(generica);
+  });
+});
+
+describe("interpretarLink", () => {
+  it("link do e-mail com token_hash e type=recovery", () => {
+    expect(interpretarLink("abc123", "recovery", undefined)).toEqual({ tipo: "token_hash", valor: "abc123" });
+  });
+
+  it("reserva: link com code (fluxo padrão do Supabase)", () => {
+    expect(interpretarLink(undefined, undefined, "codigo-1")).toEqual({ tipo: "codigo", valor: "codigo-1" });
+    expect(interpretarLink(null, null, "codigo-1")).toEqual({ tipo: "codigo", valor: "codigo-1" });
+  });
+
+  it("sem token_hash nem code é link inválido", () => {
+    expect(interpretarLink(undefined, undefined, undefined)).toBeNull();
+    expect(interpretarLink("", "recovery", "")).toBeNull();
+    expect(interpretarLink("   ", "recovery", undefined)).toBeNull();
+  });
+
+  it("type diferente de recovery é recusado, mesmo com code junto (não escolhe outro caminho)", () => {
+    expect(interpretarLink("abc123", "signup", undefined)).toBeNull();
+    expect(interpretarLink("abc123", "email_change", "codigo-1")).toBeNull();
+    expect(interpretarLink("abc123", undefined, undefined)).toBeNull();
+    expect(interpretarLink("abc123", "recovery ", undefined)).toBeNull();
+  });
+
+  it("valores que não são texto ou são enormes são recusados", () => {
+    expect(interpretarLink(["a", "b"], "recovery", undefined)).toBeNull();
+    expect(interpretarLink(undefined, undefined, 42)).toBeNull();
+    expect(interpretarLink("x".repeat(600), "recovery", undefined)).toBeNull();
+    expect(interpretarLink(undefined, undefined, "x".repeat(600))).toBeNull();
   });
 });

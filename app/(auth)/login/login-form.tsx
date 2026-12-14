@@ -32,6 +32,11 @@ export function LoginForm() {
           Senha
         </label>
         <input id="password" name="password" type="password" required className={inputClass} />
+        <div className="text-right">
+          <Link href="/esqueci-senha" className="text-xs font-medium text-brand-500 hover:underline">
+            Esqueci minha senha
+          </Link>
+        </div>
       </div>
 
       {state.error && <p className="text-sm text-brand-500">{state.error}</p>}

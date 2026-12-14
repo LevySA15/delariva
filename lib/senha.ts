@@ -75,3 +75,24 @@ export function mensagemDeErroDeSenha(codigo: string | undefined): string {
       return MENSAGEM_GENERICA;
   }
 }
+
+export type LinkDeRecuperacao = { tipo: "token_hash"; valor: string } | { tipo: "codigo"; valor: string };
+
+const TAMANHO_MAXIMO_DO_LINK = 512;
+
+function textoDoLink(valor: unknown): string {
+  return typeof valor === "string" && valor.length <= TAMANHO_MAXIMO_DO_LINK ? valor.trim() : "";
+}
+
+/**
+ * Lê os parâmetros da URL do e-mail de recuperação. Aceita `token_hash` + `type=recovery` (o modelo de e-mail do
+ * sistema) ou, como reserva, `code` (o link padrão do Supabase). Se veio `token_hash` com `type` diferente de
+ * "recovery", o link é recusado em vez de cair no `code`: nada de outro tipo de link abre a troca de senha.
+ */
+export function interpretarLink(tokenHash: unknown, type: unknown, code: unknown): LinkDeRecuperacao | null {
+  const hash = textoDoLink(tokenHash);
+  if (hash) return type === "recovery" ? { tipo: "token_hash", valor: hash } : null;
+
+  const codigo = textoDoLink(code);
+  return codigo ? { tipo: "codigo", valor: codigo } : null;
+}
