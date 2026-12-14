@@ -1,0 +1,195 @@
+import { describe, expect, it } from "vitest";
+import {
+  ACADEMIA,
+  blocoDeContato,
+  blocoDoEncarregado,
+  identificacaoDoControlador,
+  textoDoForo,
+  type DadosDaAcademia,
+} from "./academia";
+import { politicaDePrivacidade } from "./privacidade";
+import { termosDeUso } from "./termos";
+import type { Bloco, Documento } from "./tipos";
+import { dataDaVersao, VERSAO_LEGAL } from "./versao";
+
+const COMPLETA: DadosDaAcademia = {
+  nome: "DELARIVA",
+  razaoSocial: "Academia Delariva Ltda.",
+  cnpj: "00.000.000/0001-00",
+  emailPrivacidade: "privacidade@exemplo.com.br",
+  cidadeDoForo: "Cidade Exemplo/UF",
+};
+
+function textoDoBloco(bloco: Bloco): string {
+  if (bloco.tipo === "p") return bloco.texto;
+  if (bloco.tipo === "lista") return bloco.itens.join("\n");
+  return [...bloco.colunas, ...bloco.linhas.flat()].join("\n");
+}
+
+function textoCompleto(doc: Documento): string {
+  return [doc.titulo, doc.resumo, ...doc.secoes.flatMap((s) => [s.titulo, ...s.blocos.map(textoDoBloco)])].join("\n");
+}
+
+const DOCUMENTOS: [string, (a?: DadosDaAcademia) => Documento][] = [
+  ["termos de uso", termosDeUso],
+  ["política de privacidade", politicaDePrivacidade],
+];
+
+describe("versão", () => {
+  it("é uma data ISO e vira texto em português, sem zero à esquerda", () => {
+    expect(VERSAO_LEGAL).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(dataDaVersao("2026-12-14")).toBe("14 de dezembro de 2026");
+    expect(dataDaVersao("2027-03-01")).toBe("1 de março de 2027");
+  });
+});
+
+describe.each(DOCUMENTOS)("%s", (_nome, montar) => {
+  for (const [rotulo, academia] of [
+    ["com os dados padrão da academia", ACADEMIA],
+    ["com todos os dados informados", COMPLETA],
+  ] as const) {
+    describe(rotulo, () => {
+      const doc = montar(academia);
+
+      it("tem título, resumo e seções com ids únicos e conteúdo", () => {
+        expect(doc.titulo.length).toBeGreaterThan(5);
+        expect(doc.resumo.length).toBeGreaterThan(20);
+        const ids = doc.secoes.map((s) => s.id);
+        expect(new Set(ids).size).toBe(ids.length);
+        for (const secao of doc.secoes) {
+          expect(secao.id).toMatch(/^[a-z0-9-]+$/);
+          expect(secao.titulo.trim()).not.toBe("");
+          expect(secao.blocos.length).toBeGreaterThan(0);
+          for (const bloco of secao.blocos) {
+            expect(textoDoBloco(bloco).trim()).not.toBe("");
+            if (bloco.tipo === "tabela") {
+              expect(bloco.linhas.length).toBeGreaterThan(0);
+              for (const linha of bloco.linhas) expect(linha).toHaveLength(bloco.colunas.length);
+            }
+          }
+        }
+      });
+
+      it("não sai com marcador de preenchimento nem valor vazio vazado", () => {
+        const texto = textoCompleto(doc);
+        // Marcadores em maiúsculas são sensíveis à caixa ("Todos" é palavra normal); o resto ignora a caixa.
+        expect(texto).not.toMatch(/[\[\]{}]|\bTODO\b|\bXXX\b/);
+        expect(texto).not.toMatch(/preencher|lorem|\bundefined\b|\bnull\b/i);
+      });
+    });
+  }
+});
+
+describe("termos de uso", () => {
+  it("cobre as seções essenciais", () => {
+    const ids = termosDeUso().secoes.map((s) => s.id);
+    for (const esperado of [
+      "sobre",
+      "quem-pode-usar",
+      "conta",
+      "regras",
+      "conteudo",
+      "mensalidades",
+      "notificacoes",
+      "disponibilidade",
+      "responsabilidade",
+      "encerramento",
+      "privacidade",
+      "mudancas",
+      "lei-e-foro",
+      "contato",
+    ]) {
+      expect(ids).toContain(esperado);
+    }
+  });
+
+  it("exige autorização do responsável para menores e diz que o pagamento é fora do sistema", () => {
+    const texto = textoCompleto(termosDeUso());
+    expect(texto).toMatch(/menores de 18 anos/i);
+    expect(texto).toMatch(/responsável legal/i);
+    expect(texto).toMatch(/fora do sistema/i);
+  });
+});
+
+describe("política de privacidade", () => {
+  const doc = politicaDePrivacidade();
+  const texto = textoCompleto(doc);
+
+  it("cobre o que a LGPD pede para informar ao titular", () => {
+    const ids = doc.secoes.map((s) => s.id);
+    for (const esperado of [
+      "quem-somos",
+      "dados-coletados",
+      "finalidades",
+      "compartilhamento",
+      "transferencia-internacional",
+      "fotos-publicas",
+      "criancas-e-adolescentes",
+      "retencao",
+      "direitos",
+      "seguranca",
+      "cookies",
+      "mudancas",
+      "contato",
+    ]) {
+      expect(ids).toContain(esperado);
+    }
+  });
+
+  it("nomeia quem opera o sistema e onde os dados ficam", () => {
+    for (const nome of ["Supabase", "Vercel", "Firebase", "Gmail"]) expect(texto).toContain(nome);
+    expect(texto).toMatch(/Estados Unidos/);
+  });
+
+  it("avisa que as fotos de perfil ficam em endereço público (é o que o sistema faz hoje)", () => {
+    expect(texto).toMatch(/endereço público/i);
+  });
+
+  it("explica direitos, prazo e a ANPD", () => {
+    expect(texto).toMatch(/art\. 18/);
+    expect(texto).toMatch(/15 dias/);
+    expect(texto).toMatch(/ANPD/);
+  });
+
+  it("diz o que NÃO coleta e que não há rastreamento", () => {
+    expect(texto).toMatch(/Não pedimos CPF/);
+    expect(texto).toMatch(/cookies essenciais/i);
+  });
+});
+
+describe("dados da academia", () => {
+  it("o padrão não inventa dados que só o dono tem", () => {
+    expect(ACADEMIA.nome).toBe("DELARIVA");
+    expect(ACADEMIA.razaoSocial).toBeUndefined();
+    expect(ACADEMIA.cnpj).toBeUndefined();
+    expect(ACADEMIA.emailPrivacidade).toBeUndefined();
+    expect(ACADEMIA.cidadeDoForo).toBeUndefined();
+  });
+
+  it("identificação mostra razão social e CNPJ só quando existem", () => {
+    expect(identificacaoDoControlador(ACADEMIA)).toBe("A academia DELARIVA");
+    expect(identificacaoDoControlador(COMPLETA)).toBe(
+      "A academia DELARIVA (Academia Delariva Ltda., CNPJ 00.000.000/0001-00)",
+    );
+    expect(identificacaoDoControlador({ nome: "DELARIVA", cnpj: "00.000.000/0001-00" })).toBe(
+      "A academia DELARIVA (CNPJ 00.000.000/0001-00)",
+    );
+  });
+
+  it("contato sem e-mail aponta para os canais oficiais; com e-mail usa o e-mail", () => {
+    const sem = textoDoBloco(blocoDeContato(ACADEMIA));
+    expect(sem).toMatch(/canais de contato oficiais/);
+    expect(sem).not.toContain("@");
+    const com = textoDoBloco(blocoDeContato(COMPLETA));
+    expect(com).toContain("privacidade@exemplo.com.br");
+    expect(textoDoBloco(blocoDoEncarregado(COMPLETA))).toContain("mesmo e-mail");
+    expect(textoDoBloco(blocoDoEncarregado(ACADEMIA))).toMatch(/indicado pela academia/);
+  });
+
+  it("foro: sem cidade vale o domicílio do usuário; com cidade cita a cidade e preserva o consumidor", () => {
+    expect(textoDoForo(ACADEMIA)).toMatch(/domicílio/);
+    const com = textoDoForo(COMPLETA);
+    expect(com).toContain("Cidade Exemplo/UF");
+    expect(com).toMatch(/domicílio/);
+  });
+});
