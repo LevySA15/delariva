@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { perfilDeCadastro } from "@/lib/cadastro";
 import { caminhoInternoSeguro } from "@/lib/redirecionamento";
+import { metadadosDeAceite, validarAceite } from "@/lib/legal/aceite";
 
 export type AuthState = { error: string | null };
 
@@ -46,6 +47,17 @@ export async function signup(_prevState: AuthState, formData: FormData): Promise
     return { error: "Informe a data de nascimento do aluno menor de idade." };
   }
 
+  // Aceite dos Termos e da Política (e, para menor, a declaração do responsável). O navegador já exige as caixas,
+  // mas quem decide é o servidor.
+  const erroDeAceite = validarAceite({
+    role,
+    aceite: formData.get("aceite") === "on",
+    autorizacao: formData.get("autorizacao") === "on",
+  });
+  if (erroDeAceite) {
+    return { error: erroDeAceite };
+  }
+
   const supabase = await createClient();
   const { error } = await supabase.auth.signUp({
     email,
@@ -55,6 +67,8 @@ export async function signup(_prevState: AuthState, formData: FormData): Promise
         full_name: fullName,
         role,
         birth_date: birthDate || null,
+        // Prova do aceite (quando e qual versão), nos metadados da conta.
+        ...metadadosDeAceite(new Date(), role),
       },
     },
   });
