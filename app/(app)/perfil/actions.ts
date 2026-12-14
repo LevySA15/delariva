@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { mensagemDeErroDeSenha, validarNovaSenha } from "@/lib/senha";
 
 export type ProfileFormState = { error: string | null; success?: boolean };
 
@@ -81,4 +82,45 @@ export async function updateCoverUrl(url: string): Promise<{ error: string | nul
 
   revalidatePath("/perfil");
   return { error: null };
+}
+
+/** Troca a senha de quem está logado. Pede a senha atual: quem pegou um celular desbloqueado não troca a senha da conta. */
+export async function trocarSenha(
+  _prevState: ProfileFormState,
+  formData: FormData,
+): Promise<ProfileFormState> {
+  const atual = String(formData.get("atual") ?? "");
+  const nova = String(formData.get("password") ?? "");
+  const confirmacao = String(formData.get("confirm") ?? "");
+
+  const mensagem = validarNovaSenha(nova, confirmacao);
+  if (mensagem) {
+    return { error: mensagem };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user?.email) {
+    return { error: "Sessão expirada. Faça login novamente." };
+  }
+
+  const { error: erroSenhaAtual } = await supabase.auth.signInWithPassword({ email: user.email, password: atual });
+  if (erroSenhaAtual) {
+    return {
+      error: erroSenhaAtual.code === "invalid_credentials" ? "Senha atual incorreta." : mensagemDeErroDeSenha(erroSenhaAtual.code),
+    };
+  }
+
+  const { error } = await supabase.auth.updateUser({ password: nova });
+  if (error) {
+    return { error: mensagemDeErroDeSenha(error.code) };
+  }
+
+  // Outros aparelhos conectados com a senha antiga saem; este continua.
+  await supabase.auth.signOut({ scope: "others" });
+
+  return { error: null, success: true };
 }

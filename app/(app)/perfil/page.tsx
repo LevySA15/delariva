@@ -18,6 +18,7 @@ import { Cover } from "@/components/cover";
 import { PerfilChips } from "@/components/perfil-chips";
 import { LinhaDoTempo } from "@/components/linha-do-tempo";
 import { PerfilForm } from "./perfil-form";
+import { SenhaForm } from "./senha-form";
 import { AvatarUpload } from "./avatar-upload";
 import { CoverUpload } from "./cover-upload";
 import { RelacoesGrid } from "@/components/relacoes-grid";
@@ -98,6 +99,8 @@ export default async function PerfilPage({
         cidade={profile.cidade}
         dataEntrada={profile.data_entrada}
       />
+
+      <SenhaForm />
     </div>
   );
 }
