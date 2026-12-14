@@ -10,7 +10,7 @@ export async function confirmarCheckin(turmaId: string): Promise<CheckinState> {
 
   if (error) {
     if (error.message.includes("nao_matriculado")) {
-      return { status: "erro", message: "Você não está matriculado nesta turma." };
+      return { status: "erro", message: "Você ainda não está matriculado nesta turma. Peça ao professor para te matricular e escaneie o QR de novo." };
     }
     return { status: "erro", message: "Não foi possível registrar sua presença. Tente novamente." };
   }

@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { MailCheck } from "lucide-react";
+import { comDestino } from "@/lib/redirecionamento";
 
 export default async function ConfirmeEmailPage({
   searchParams,
 }: {
-  searchParams: Promise<{ email?: string }>;
+  searchParams: Promise<{ email?: string; next?: string | string[] }>;
 }) {
-  const { email } = await searchParams;
+  const { email, next } = await searchParams;
 
   return (
     <div className="space-y-4 text-center">
@@ -19,7 +20,7 @@ export default async function ConfirmeEmailPage({
         Clique nele para ativar sua conta e poder entrar no sistema.
       </p>
       <p className="text-xs text-white/40">Não encontrou? Dá uma olhada na caixa de spam ou lixo eletrônico.</p>
-      <Link href="/login" className="inline-block text-sm font-medium text-brand-500 hover:underline">
+      <Link href={comDestino("/login", next)} className="inline-block text-sm font-medium text-brand-500 hover:underline">
         Voltar para o login
       </Link>
     </div>

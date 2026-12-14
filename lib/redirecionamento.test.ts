@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { caminhoInternoSeguro, tipoDeRota, urlDeLogin } from "./redirecionamento";
+import {
+  caminhoInternoSeguro,
+  comDestino,
+  destinoDeRetorno,
+  enderecoDeConfirmacao,
+  tipoDeRota,
+  urlDeLogin,
+} from "./redirecionamento";
 
 describe("caminhoInternoSeguro", () => {
   it("aceita caminhos internos, com query e hash", () => {
@@ -87,5 +94,58 @@ describe("tipoDeRota", () => {
     for (const caminho of ["/", "/aulas", "/checkin/abc", "/loginx", "/login-ajuda", "/cadastro-teste", "/authors", "/esqueci-senhas", "/termos-extra", "/privacidade2"]) {
       expect(tipoDeRota(caminho)).toBe("privada");
     }
+  });
+});
+
+describe("destinoDeRetorno", () => {
+  it("devolve o caminho interno seguro", () => {
+    expect(destinoDeRetorno("/checkin/abc")).toBe("/checkin/abc");
+    expect(destinoDeRetorno("/aulas/x?dias=14")).toBe("/aulas/x?dias=14");
+  });
+
+  it("vazio quando não há para onde voltar: ausente, não texto, início, telas de entrada e outro site", () => {
+    for (const valor of [undefined, null, "", "/", 42, ["/checkin/a", "/checkin/b"], "/login", "/cadastro?next=/x", "//evil.com", "https://evil.com", "/\\evil.com", "/\t/evil.com"]) {
+      expect(destinoDeRetorno(valor)).toBe("");
+    }
+  });
+});
+
+describe("comDestino", () => {
+  it("anexa o destino a um caminho sem query", () => {
+    expect(comDestino("/cadastro", "/checkin/abc")).toBe("/cadastro?next=%2Fcheckin%2Fabc");
+    expect(comDestino("/login", "/checkin/abc")).toBe("/login?next=%2Fcheckin%2Fabc");
+  });
+
+  it("anexa com & quando o caminho já tem query", () => {
+    expect(comDestino("/confirme-email?email=a%40b.com", "/checkin/abc")).toBe(
+      "/confirme-email?email=a%40b.com&next=%2Fcheckin%2Fabc",
+    );
+  });
+
+  it("preserva a query do próprio destino, codificada", () => {
+    expect(comDestino("/cadastro", "/aulas/x?dias=14")).toBe("/cadastro?next=%2Faulas%2Fx%3Fdias%3D14");
+  });
+
+  it("sem destino útil, devolve o caminho como está", () => {
+    for (const valor of [undefined, null, "", "/", "/login", "//evil.com", "https://evil.com", ["/a", "/b"]]) {
+      expect(comDestino("/cadastro", valor)).toBe("/cadastro");
+      expect(comDestino("/confirme-email?email=a%40b.com", valor)).toBe("/confirme-email?email=a%40b.com");
+    }
+  });
+});
+
+describe("enderecoDeConfirmacao", () => {
+  it("o link do e-mail cai no login já com o destino (ex.: o check-in do QR)", () => {
+    expect(enderecoDeConfirmacao("https://delarivasaj.vercel.app", "/checkin/abc")).toBe(
+      "https://delarivasaj.vercel.app/login?next=%2Fcheckin%2Fabc",
+    );
+  });
+
+  it("sem destino útil ou sem site conhecido não muda o link padrão do Supabase", () => {
+    expect(enderecoDeConfirmacao("https://delarivasaj.vercel.app", "")).toBeUndefined();
+    expect(enderecoDeConfirmacao("https://delarivasaj.vercel.app", "/")).toBeUndefined();
+    expect(enderecoDeConfirmacao("https://delarivasaj.vercel.app", "//evil.com")).toBeUndefined();
+    expect(enderecoDeConfirmacao("https://delarivasaj.vercel.app", null)).toBeUndefined();
+    expect(enderecoDeConfirmacao(null, "/checkin/abc")).toBeUndefined();
   });
 });

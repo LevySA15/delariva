@@ -30,6 +30,36 @@ export function urlDeLogin(pathname: string, search: string): string {
   return `/login?next=${encodeURIComponent(destino)}`;
 }
 
+/**
+ * Para onde voltar depois de entrar, ou "" quando não há destino útil. Aceita qualquer valor porque vem da URL
+ * (pode faltar, repetir ou não ser texto). Início e telas de entrada não contam: voltar para elas não leva a lugar nenhum.
+ */
+export function destinoDeRetorno(valor: unknown): string {
+  if (typeof valor !== "string") return "";
+  const destino = caminhoInternoSeguro(valor, "");
+  return destino === "/" ? "" : destino;
+}
+
+/**
+ * Anexa o destino de retorno (`next`) a um caminho interno, para ele atravessar as telas de entrada
+ * (login → cadastro → confirme o e-mail → login) sem se perder. Sem destino útil, devolve o caminho como está.
+ */
+export function comDestino(caminho: string, next: unknown): string {
+  const destino = destinoDeRetorno(next);
+  if (destino === "") return caminho;
+  return `${caminho}${caminho.includes("?") ? "&" : "?"}next=${encodeURIComponent(destino)}`;
+}
+
+/**
+ * Endereço para onde o link do e-mail de confirmação leva: o login já com o destino de retorno. Sem destino útil
+ * ou sem saber o endereço do site, devolve `undefined` e o link continua o padrão do projeto (o Supabase também recai
+ * no padrão se não aceitar o endereço).
+ */
+export function enderecoDeConfirmacao(origem: string | null, next: unknown): string | undefined {
+  if (!origem || destinoDeRetorno(next) === "") return undefined;
+  return `${origem}${comDestino("/login", next)}`;
+}
+
 export type TipoDeRota = "publica" | "link-de-autenticacao" | "aberta" | "privada";
 
 /**
