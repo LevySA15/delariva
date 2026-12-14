@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
+import { comDestino } from "@/lib/redirecionamento";
 import { login, type AuthState } from "../actions";
 
 const initialState: AuthState = { error: null };
@@ -51,7 +52,7 @@ export function LoginForm() {
 
       <p className="text-center text-sm text-white/40">
         Não tem conta?{" "}
-        <Link href="/cadastro" className="font-medium text-brand-500 hover:underline">
+        <Link href={comDestino("/cadastro", next)} className="font-medium text-brand-500 hover:underline">
           Cadastre-se
         </Link>
       </p>

@@ -1,9 +1,11 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { perfilDeCadastro } from "@/lib/cadastro";
-import { caminhoInternoSeguro } from "@/lib/redirecionamento";
+import { caminhoInternoSeguro, comDestino, destinoDeRetorno, enderecoDeConfirmacao } from "@/lib/redirecionamento";
+import { origemDoSite } from "@/lib/senha";
 import { metadadosDeAceite, validarAceite } from "@/lib/legal/aceite";
 
 export type AuthState = { error: string | null };
@@ -58,11 +60,22 @@ export async function signup(_prevState: AuthState, formData: FormData): Promise
     return { error: erroDeAceite };
   }
 
+  // Quem veio do QR do check-in volta para ele: o destino segue na tela "confirme o e-mail" e no link do e-mail.
+  const next = destinoDeRetorno(formData.get("next"));
+  const cabecalhos = await headers();
+  const origem = origemDoSite(
+    cabecalhos.get("origin"),
+    cabecalhos.get("x-forwarded-host") ?? cabecalhos.get("host"),
+    cabecalhos.get("x-forwarded-proto"),
+  );
+  const emailRedirectTo = enderecoDeConfirmacao(origem, next);
+
   const supabase = await createClient();
   const { error } = await supabase.auth.signUp({
     email,
     password,
     options: {
+      ...(emailRedirectTo ? { emailRedirectTo } : {}),
       data: {
         full_name: fullName,
         role,
@@ -77,5 +90,5 @@ export async function signup(_prevState: AuthState, formData: FormData): Promise
     return { error: error.message };
   }
 
-  redirect(`/confirme-email?email=${encodeURIComponent(email)}`);
+  redirect(comDestino(`/confirme-email?email=${encodeURIComponent(email)}`, next));
 }
