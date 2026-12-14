@@ -11,6 +11,7 @@ const initialState: AuthState = { error: null };
 const inputClass =
   "w-full rounded-md border border-white/10 bg-ink-950 px-3 py-2 text-white outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30";
 const labelClass = "text-xs font-semibold uppercase tracking-wide text-white/40";
+const checkboxClass = "mt-0.5 h-4 w-4 shrink-0 accent-brand-600";
 
 export default function CadastroPage() {
   const [state, formAction, pending] = useActionState(signup, initialState);
@@ -72,6 +73,28 @@ export default function CadastroPage() {
           <p className="text-xs text-white/30">O vínculo com o responsável é feito depois, em Configurações.</p>
         </div>
       )}
+
+      {role === "aluno_menor" && (
+        <label className="flex items-start gap-2 text-sm text-white/70">
+          <input type="checkbox" name="autorizacao" required className={checkboxClass} />
+          <span>Sou o responsável legal por este aluno menor de 18 anos, ou tenho a autorização do responsável legal.</span>
+        </label>
+      )}
+
+      <label className="flex items-start gap-2 text-sm text-white/70">
+        <input type="checkbox" name="aceite" required className={checkboxClass} />
+        <span>
+          Li e aceito os{" "}
+          <Link href="/termos" target="_blank" rel="noopener noreferrer" className="font-medium text-brand-500 hover:underline">
+            Termos de Uso
+          </Link>{" "}
+          e a{" "}
+          <Link href="/privacidade" target="_blank" rel="noopener noreferrer" className="font-medium text-brand-500 hover:underline">
+            Política de Privacidade
+          </Link>
+          , inclusive o tratamento dos meus dados em servidores fora do Brasil.
+        </span>
+      </label>
 
       {state.error && <p className="text-sm text-brand-500">{state.error}</p>}
 
