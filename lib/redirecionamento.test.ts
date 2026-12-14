@@ -73,12 +73,18 @@ describe("tipoDeRota", () => {
     expect(tipoDeRota("/auth")).toBe("link-de-autenticacao");
   });
 
+  it("Termos e Privacidade abrem para qualquer pessoa, logada ou não, sem redirecionar", () => {
+    for (const caminho of ["/termos", "/privacidade", "/termos/", "/privacidade/"]) {
+      expect(tipoDeRota(caminho)).toBe("aberta");
+    }
+  });
+
   it("criar a nova senha exige sessão (a do link do e-mail)", () => {
     expect(tipoDeRota("/redefinir-senha")).toBe("privada");
   });
 
   it("o resto é privado, inclusive nomes que só começam parecido", () => {
-    for (const caminho of ["/", "/aulas", "/checkin/abc", "/loginx", "/login-ajuda", "/cadastro-teste", "/authors", "/esqueci-senhas"]) {
+    for (const caminho of ["/", "/aulas", "/checkin/abc", "/loginx", "/login-ajuda", "/cadastro-teste", "/authors", "/esqueci-senhas", "/termos-extra", "/privacidade2"]) {
       expect(tipoDeRota(caminho)).toBe("privada");
     }
   });

@@ -137,6 +137,15 @@ export function Sidebar({
             Sair
           </button>
         </form>
+        <p className="mt-3 text-center text-xs text-white/30">
+          <Link href="/termos" className="hover:text-white/60 hover:underline">
+            Termos
+          </Link>
+          {" · "}
+          <Link href="/privacidade" className="hover:text-white/60 hover:underline">
+            Privacidade
+          </Link>
+        </p>
       </div>
     </aside>
   );

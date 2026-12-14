@@ -112,6 +112,16 @@ export default function CadastroPage() {
           Entrar
         </Link>
       </p>
+
+      <p className="text-center text-xs text-white/30">
+        <Link href="/termos" target="_blank" rel="noopener noreferrer" className="hover:text-white/60 hover:underline">
+          Termos de Uso
+        </Link>
+        {" · "}
+        <Link href="/privacidade" target="_blank" rel="noopener noreferrer" className="hover:text-white/60 hover:underline">
+          Política de Privacidade
+        </Link>
+      </p>
     </form>
   );
 }
