@@ -2,8 +2,11 @@
 // então só caminhos internos passam: qualquer coisa que possa levar a outro site vira o padrão.
 
 const TAMANHO_MAXIMO = 2048;
-// Telas de autenticação: voltar para elas depois de entrar criaria um laço.
-const TELAS_DE_AUTENTICACAO = /^\/(login|cadastro|confirme-email)(?=$|[/?#])/;
+// Telas de entrada, abertas a quem ainda não tem sessão. Voltar para elas depois de entrar criaria um laço.
+const TELAS_PUBLICAS = ["login", "cadastro", "confirme-email", "esqueci-senha"];
+const TELAS_DE_AUTENTICACAO = new RegExp(`^/(${TELAS_PUBLICAS.join("|")})(?=$|[/?#])`);
+// Links que chegam por e-mail (ex.: /auth/confirmar).
+const LINKS_DE_AUTENTICACAO = /^\/auth(?=$|[/?#])/;
 
 export function caminhoInternoSeguro(valor: string | null | undefined, padrao = "/"): string {
   if (typeof valor !== "string" || valor.length === 0 || valor.length > TAMANHO_MAXIMO) return padrao;
@@ -23,4 +26,17 @@ export function urlDeLogin(pathname: string, search: string): string {
   const destino = caminhoInternoSeguro(pathname + search, "");
   if (destino === "" || destino === "/") return "/login";
   return `/login?next=${encodeURIComponent(destino)}`;
+}
+
+export type TipoDeRota = "publica" | "link-de-autenticacao" | "privada";
+
+/**
+ * Como o proxy trata o caminho. "publica": quem já tem sessão é mandado embora e quem não tem entra.
+ * "link-de-autenticacao": nunca redireciona, nem logado nem deslogado (a pessoa vem de um e-mail e ainda vai clicar).
+ * "privada": exige sessão. `/redefinir-senha` é privada de propósito: só abre com a sessão criada pelo link do e-mail.
+ */
+export function tipoDeRota(pathname: string): TipoDeRota {
+  if (LINKS_DE_AUTENTICACAO.test(pathname)) return "link-de-autenticacao";
+  if (TELAS_DE_AUTENTICACAO.test(pathname)) return "publica";
+  return "privada";
 }
