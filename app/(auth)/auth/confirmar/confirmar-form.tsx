@@ -27,14 +27,7 @@ export function ConfirmarForm({ link }: { link: LinkDeRecuperacao }) {
       <h2 className="font-display text-lg font-semibold uppercase tracking-wide text-white">Criar nova senha</h2>
       <p className="text-sm text-white/60">Clique em continuar para escolher a sua nova senha.</p>
 
-      {state.error && (
-        <div className="space-y-2">
-          <p className="text-sm text-brand-500">{state.error}</p>
-          <Link href="/esqueci-senha" className="inline-block text-sm font-medium text-brand-500 hover:underline">
-            Pedir um novo link
-          </Link>
-        </div>
-      )}
+      {state.error && <p className="text-sm text-brand-500">{state.error}</p>}
 
       <button
         type="submit"
@@ -43,6 +36,12 @@ export function ConfirmarForm({ link }: { link: LinkDeRecuperacao }) {
       >
         {pending ? "Verificando..." : "Continuar"}
       </button>
+
+      {state.error && (
+        <Link href="/esqueci-senha" className="inline-block text-sm font-medium text-brand-500 hover:underline">
+          Pedir um novo link
+        </Link>
+      )}
     </form>
   );
 }
