@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { executarExclusao } from "@/lib/exclusao-fluxo";
 import { createClient } from "@/lib/supabase/server";
 import { mensagemDeErroDeSenha, validarNovaSenha } from "@/lib/senha";
 
@@ -123,4 +125,61 @@ export async function trocarSenha(
   await supabase.auth.signOut({ scope: "others" });
 
   return { error: null, success: true };
+}
+
+/**
+ * Exclui a conta de quem está logado (anonimização feita pela função `excluir_minha_conta()` da migration 0029).
+ * A ordem das operações está em `lib/exclusao-fluxo.ts`; aqui só se liga cada passo ao Supabase.
+ */
+export async function excluirConta(
+  _prevState: ProfileFormState,
+  formData: FormData,
+): Promise<ProfileFormState> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user?.email) {
+    return { error: "Sessão expirada. Faça login novamente." };
+  }
+  const { id: userId, email } = user;
+
+  const erro = await executarExclusao(
+    {
+      consultarBloqueio: async () => {
+        const { data, error } = await supabase.rpc("motivo_bloqueio_exclusao");
+        return { falhou: error !== null, codigo: data };
+      },
+      conferirSenha: async (senha) => {
+        const { error } = await supabase.auth.signInWithPassword({ email, password: senha });
+        if (!error) return "ok";
+        return error.code === "invalid_credentials" ? "incorreta" : "erro";
+      },
+      listarFotos: async () => {
+        const { data, error } = await supabase.storage.from("avatars").list(userId);
+        return error ? null : (data ?? []).map((arquivo) => arquivo.name);
+      },
+      removerFotos: async (caminhos) => {
+        const { error } = await supabase.storage.from("avatars").remove(caminhos);
+        return error === null;
+      },
+      excluirNoBanco: async () => {
+        const { error } = await supabase.rpc("excluir_minha_conta");
+        return error ? { ok: false, mensagem: error.message } : { ok: true };
+      },
+      encerrarSessao: async () => {
+        await supabase.auth.signOut();
+      },
+    },
+    userId,
+    { confirmacao: formData.get("confirmacao"), senhaAtual: String(formData.get("atual") ?? "") },
+  );
+
+  if (erro) {
+    return { error: erro };
+  }
+
+  // Fora de try/catch: redirect() funciona levantando uma exceção especial.
+  redirect("/login?conta=excluida");
 }

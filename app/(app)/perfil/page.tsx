@@ -19,6 +19,8 @@ import { PerfilChips } from "@/components/perfil-chips";
 import { LinhaDoTempo } from "@/components/linha-do-tempo";
 import { PerfilForm } from "./perfil-form";
 import { SenhaForm } from "./senha-form";
+import { ExcluirContaForm } from "./excluir-conta-form";
+import { interpretarMotivo, mensagemDeBloqueio } from "@/lib/exclusao";
 import { AvatarUpload } from "./avatar-upload";
 import { CoverUpload } from "./cover-upload";
 import { RelacoesGrid } from "@/components/relacoes-grid";
@@ -101,7 +103,31 @@ export default async function PerfilPage({
       />
 
       <SenhaForm />
+      <ExcluirContaSecao />
     </div>
+  );
+}
+
+/**
+ * "Excluir minha conta": mostra o formulário quando a exclusão está liberada, o motivo quando não está, e NADA se a
+ * consulta falhar (ex.: migration 0029 ainda não aplicada), para não oferecer o que não funciona.
+ */
+async function ExcluirContaSecao() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("motivo_bloqueio_exclusao");
+  if (error) return null;
+
+  const motivo = interpretarMotivo(data);
+  if (!motivo) return <ExcluirContaForm />;
+
+  return (
+    <Card className="max-w-md space-y-3 p-6">
+      <h2 className="font-display text-sm font-semibold uppercase tracking-wide text-ink-900/60">Excluir minha conta</h2>
+      <p className="text-sm text-ink-900/80">{mensagemDeBloqueio(motivo)}</p>
+      <Link href="/excluir-conta" className="text-sm font-medium text-brand-600 hover:underline">
+        Como funciona a exclusão
+      </Link>
+    </Card>
   );
 }
 

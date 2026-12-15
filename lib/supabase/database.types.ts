@@ -635,6 +635,14 @@ export interface Database {
         Args: { p_mensalidade_id: string };
         Returns: undefined;
       };
+      motivo_bloqueio_exclusao: {
+        Args: Record<string, never>;
+        Returns: string | null;
+      };
+      excluir_minha_conta: {
+        Args: Record<string, never>;
+        Returns: undefined;
+      };
     };
     Enums: {
       user_role: UserRole;
