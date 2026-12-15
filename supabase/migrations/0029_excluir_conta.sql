@@ -21,6 +21,10 @@
 --     excluída ganharia cobrança nova todo dia 1º. Recriada com o mesmo corpo e um filtro para contas excluídas.
 --     `create or replace` mantém as permissões da 0025 (só postgres e service_role).
 --
+-- As duas funções novas usam `search_path = public, pg_temp`: sem o pg_temp no fim, o Postgres consulta o schema
+-- temporário ANTES do public, e uma pessoa logada poderia criar uma tabela temporária `mensalidades` vazia (ou
+-- `profiles`) e enganar o bloqueio. Coberto pelo cenário 8 de supabase/testes/excluir-conta.test.sql.
+--
 -- O que NÃO muda: nenhuma tela existente, nenhuma política de RLS, o gatilho profiles_proteger_colunas (a exclusão
 -- não mexe em role, desconto, dia de vencimento nem recebe_pagamento).
 
@@ -35,7 +39,7 @@ revoke all on table contas_excluidas from public, anon, authenticated;
 create or replace function motivo_bloqueio_exclusao()
 returns text
 language plpgsql stable
-security definer set search_path = public
+security definer set search_path = public, pg_temp
 as $$
 declare
   v_id uuid := auth.uid();
@@ -69,7 +73,7 @@ $$;
 create or replace function excluir_minha_conta()
 returns void
 language plpgsql
-security definer set search_path = public
+security definer set search_path = public, pg_temp
 as $$
 declare
   v_id uuid := auth.uid();

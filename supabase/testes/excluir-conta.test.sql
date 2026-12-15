@@ -319,3 +319,32 @@ begin
   assert e like '42501:%', 'delete deveria dar 42501, deu ' || e;
   perform t.admin();
 end $$;
+
+-- ===========================================================================================================
+-- 8. Tabela temporária com o nome de uma tabela do sistema não pode enganar as funções (search_path)
+-- ===========================================================================================================
+do $$
+declare
+  devedor uuid := t.usuario('Devedor Esperto');
+  dono uuid := t.usuario('Dono Esperto', 'dono');
+  e text;
+begin
+  insert into mensalidades (aluno_id, mes_referencia, valor, status) values (devedor, date_trunc('month', current_date)::date, 100, 'pendente');
+
+  -- o devedor "esconde" a própria dívida atrás de uma tabela temporária vazia com o mesmo nome
+  perform t.como(devedor);
+  execute 'create temp table mensalidades (aluno_id uuid, status text)';
+  e := t.erro('select excluir_minha_conta()');
+  execute 'drop table pg_temp.mensalidades';
+  perform t.admin();
+  assert e = 'P0001:conta_nao_pode_ser_excluida:mensalidade_aberta', 'tabela temporária burlou o bloqueio de dívida: ' || e;
+  assert (select full_name from profiles where id = devedor) = 'Devedor Esperto', 'a conta do devedor não pode ter sido anonimizada';
+
+  -- o dono "se disfarça" de aluno com uma tabela temporária profiles
+  perform t.como(dono);
+  execute 'create temp table profiles (id uuid, role text)';
+  execute format('insert into pg_temp.profiles values (%L, ''aluno'')', dono);
+  declare v text; begin select motivo_bloqueio_exclusao() into v; assert v = 'equipe', 'tabela temporária disfarçou o dono: ' || coalesce(v, 'nulo'); end;
+  execute 'drop table pg_temp.profiles';
+  perform t.admin();
+end $$;
