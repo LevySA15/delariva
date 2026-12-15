@@ -2,8 +2,8 @@ import { notFound } from "next/navigation";
 import { requireProfile } from "@/lib/supabase/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { getTurma } from "@/lib/queries/turmas";
-import { DIAS_SEMANA_LABELS } from "@/lib/domain";
-import { CheckinForm } from "./checkin-form";
+import { lerSituacao } from "@/lib/matricula";
+import { CheckinCartao } from "./checkin-cartao";
 
 export default async function CheckinPage({
   params,
@@ -14,21 +14,26 @@ export default async function CheckinPage({
   await requireProfile();
   const supabase = await createClient();
 
-  const turma = await getTurma(supabase, turmaId);
-  if (!turma) notFound();
+  // Quem ainda não está matriculado não consegue ler a turma (regra do banco), então a situação vem de uma função
+  // que devolve só o necessário: nome, horário e o que a pessoa pode fazer aqui.
+  const { data, error } = await supabase.rpc("situacao_checkin", { p_turma_id: turmaId }).maybeSingle();
 
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-ink-950 p-6">
-      <div className="w-full max-w-sm rounded-lg border border-ink-900/10 bg-white p-8 text-center shadow-2xl">
-        <p className="font-display text-lg font-bold uppercase tracking-widest text-ink-950">{turma.nome}</p>
-        <p className="mt-1 text-sm text-ink-900/50">
-          {turma.dias_semana.map((d) => DIAS_SEMANA_LABELS[d]).join(", ")} ·{" "}
-          {turma.horario_inicio.slice(0, 5)} às {turma.horario_fim.slice(0, 5)}
-        </p>
-        <div className="mt-6">
-          <CheckinForm turmaId={turmaId} />
-        </div>
-      </div>
-    </div>
-  );
+  if (error) {
+    // Função ausente (migration 0028 ainda não aplicada) ou falha: segue como antes, só para quem já é da turma.
+    console.error("[checkin] situacao_checkin falhou:", error.code);
+    const turma = await getTurma(supabase, turmaId);
+    if (!turma) notFound();
+    return <CheckinCartao turmaId={turmaId} turma={turma} situacao="matriculado" />;
+  }
+  if (!data) notFound();
+
+  // Valor desconhecido (banco e app fora de compasso): cai no caminho antigo, em que o servidor confere a matrícula.
+  const situacao = lerSituacao(data.situacao) ?? "matriculado";
+  const turma = {
+    nome: data.turma_nome,
+    dias_semana: data.dias_semana,
+    horario_inicio: data.horario_inicio,
+    horario_fim: data.horario_fim,
+  };
+  return <CheckinCartao turmaId={turmaId} turma={turma} situacao={situacao} />;
 }
