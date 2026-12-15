@@ -30,7 +30,7 @@
 
 ---
 
-### Tarefa 1: Regras puras (`lib/exclusao.ts`)
+### Task 1: Regras puras (`lib/exclusao.ts`)
 
 **Arquivos:** criar `lib/exclusao.ts` e `lib/exclusao.test.ts`.
 
@@ -60,7 +60,7 @@
 
 ---
 
-### Tarefa 2: Migration `0029` e testes SQL
+### Task 2: Migration `0029` e testes SQL
 
 **Arquivos:**
 - criar `supabase/migrations/0029_excluir_conta.sql`
@@ -91,7 +91,7 @@
 
 ---
 
-### Tarefa 3: Página pública `/excluir-conta`, rota aberta e política
+### Task 3: Página pública `/excluir-conta`, rota aberta e política
 
 **Arquivos:** modificar `lib/redirecionamento.ts` (regex `PAGINAS_ABERTAS` ganha `excluir-conta`) e `lib/redirecionamento.test.ts`; modificar `lib/legal/tipos.ts` (`slug` aceita `"excluir-conta"`); criar `lib/legal/exclusao.ts`; criar `app/(legal)/excluir-conta/page.tsx`; modificar `app/(legal)/layout.tsx` (link "Excluir conta" no `nav`), `lib/legal/privacidade.ts` (seção `direitos`, ver abaixo), `lib/legal/versao.ts` (`VERSAO_LEGAL = "2026-12-15"`), `lib/legal/legal.test.ts`.
 
@@ -107,7 +107,7 @@
 
 ---
 
-### Tarefa 4: Seção no Perfil, ação do servidor e aviso no login
+### Task 4: Seção no Perfil, ação do servidor e aviso no login
 
 **Arquivos:** criar `app/(app)/perfil/excluir-conta-form.tsx` (cliente); modificar `app/(app)/perfil/actions.ts`, `app/(app)/perfil/page.tsx`, `lib/supabase/database.types.ts` (em `Functions`: `motivo_bloqueio_exclusao: { Args: Record<string, never>; Returns: string | null }` e `excluir_minha_conta: { Args: Record<string, never>; Returns: undefined }`), `app/(auth)/login/login-form.tsx`.
 
@@ -123,7 +123,7 @@
 
 ---
 
-### Tarefa 5: Prova em produção sem efeito, fechamento e PR
+### Task 5: Prova em produção sem efeito, fechamento e PR
 
 - [ ] **Passo 1:** montar fora do repositório (`$CLAUDE_JOB_DIR/tmp`) um bloco `do $t$ begin <texto inteiro da 0029> <cenário mínimo: criar um aluno em auth.users, uma turma, mensagem, DM, mensalidade paga, push token; simular o papel com set_config + set local role authenticated; chamar excluir_minha_conta(); checar anonimização, mensagens apagadas, mensalidade mantida, contas_excluidas, conta banida; checar que o dono e as permissões de gerar_mensalidades_mensal continuam; rodar a segunda chamada> raise exception 'PROVA_OK ...'; end $t$;` e enviar por `mcp__claude_ai_Supabase__execute_sql` (projeto `jupyguvoddqiytvvoyuf`). Esperado: o erro devolvido começa com `PROVA_OK`. Depois conferir por leitura que **nada ficou**: `contas_excluidas` inexistente, 1 perfil, 0 turmas, `gerar_mensalidades_mensal` com o corpo antigo.
 - [ ] **Passo 2:** `npx vitest run`, `next build` e `npx eslint` limpos; `git status` sem arquivos soltos (harness temporário apagado, `.next/dev` removido).
