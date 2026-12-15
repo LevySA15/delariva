@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Megaphone, Users, GraduationCap, Swords, Wallet, UserX, ChevronRight, CalendarCheck } from "lucide-react";
+import { Megaphone, Users, GraduationCap, Swords, Wallet, UserX, ChevronRight, CalendarCheck, UserPlus } from "lucide-react";
 import { requireProfile } from "@/lib/supabase/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { ROLE_LABELS, STATUS_MENSALIDADE_LABELS } from "@/lib/domain";
@@ -31,6 +31,8 @@ import {
 import { getReceitaMensal } from "@/lib/queries/financeiro";
 import { getAlunosEmRisco } from "@/lib/queries/risco";
 import { getAulasDeHoje } from "@/lib/queries/chamada";
+import { getPedidosPendentes } from "@/lib/queries/pedidos";
+import { textoDoContador } from "@/lib/matricula";
 import { textoPresentes } from "@/lib/chamada";
 import { Badge } from "@/components/ui/badge";
 import { LIMITE_PADRAO } from "@/lib/risco";
@@ -43,6 +45,12 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-8">
       <PageHeader title={`Olá, ${profile.full_name.split(" ")[0]}`} subtitle={ROLE_LABELS[profile.role]} showBack={false} />
+
+      {(profile.role === "dono" || profile.role === "professor") && (
+        <Suspense fallback={null}>
+          <PedidosDeMatriculaCard />
+        </Suspense>
+      )}
 
       {profile.role !== "responsavel" && (
         <Suspense fallback={null}>
@@ -76,6 +84,26 @@ export default async function DashboardPage() {
         )}
       </div>
     </div>
+  );
+}
+
+// Aviso para quem decide: alunos que escanearam o QR de uma turma e pediram para entrar. Some se não há pedidos
+// ou se a leitura falhar (o cartão é um aviso, não pode derrubar a tela inicial).
+async function PedidosDeMatriculaCard() {
+  const supabase = await createClient();
+  const { pedidos, falhou } = await getPedidosPendentes(supabase);
+  if (falhou || pedidos.length === 0) return null;
+
+  return (
+    <CardLink href="/aulas/pedidos" className="flex items-center gap-3 p-4">
+      <UserPlus className="h-5 w-5 shrink-0 text-brand-600" />
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-semibold text-ink-950">{textoDoContador(pedidos.length)}</p>
+        <p className="text-xs text-ink-900/50">Toque para aceitar ou recusar</p>
+      </div>
+      <Badge tone="warning">Decidir</Badge>
+      <ChevronRight className="h-5 w-5 shrink-0 text-ink-900/30" />
+    </CardLink>
   );
 }
 
