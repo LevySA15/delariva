@@ -86,12 +86,18 @@ describe("tipoDeRota", () => {
     }
   });
 
+  it("a página de exclusão de conta também abre sem login (é o link que a Play Store pede)", () => {
+    for (const caminho of ["/excluir-conta", "/excluir-conta/", "/excluir-conta?origem=loja"]) {
+      expect(tipoDeRota(caminho)).toBe("aberta");
+    }
+  });
+
   it("criar a nova senha exige sessão (a do link do e-mail)", () => {
     expect(tipoDeRota("/redefinir-senha")).toBe("privada");
   });
 
   it("o resto é privado, inclusive nomes que só começam parecido", () => {
-    for (const caminho of ["/", "/aulas", "/checkin/abc", "/loginx", "/login-ajuda", "/cadastro-teste", "/authors", "/esqueci-senhas", "/termos-extra", "/privacidade2"]) {
+    for (const caminho of ["/", "/aulas", "/checkin/abc", "/loginx", "/login-ajuda", "/cadastro-teste", "/authors", "/esqueci-senhas", "/termos-extra", "/privacidade2", "/excluir-conta-x", "/excluirconta"]) {
       expect(tipoDeRota(caminho)).toBe("privada");
     }
   });

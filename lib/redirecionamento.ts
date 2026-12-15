@@ -7,8 +7,9 @@ const TELAS_PUBLICAS = ["login", "cadastro", "confirme-email", "esqueci-senha"];
 const TELAS_DE_AUTENTICACAO = new RegExp(`^/(${TELAS_PUBLICAS.join("|")})(?=$|[/?#])`);
 // Links que chegam por e-mail (ex.: /auth/confirmar).
 const LINKS_DE_AUTENTICACAO = /^\/auth(?=$|[/?#])/;
-// Documentos legais: qualquer pessoa lê, com ou sem login (e a Play Store precisa abrir a política sem entrar).
-const PAGINAS_ABERTAS = /^\/(termos|privacidade)(?=$|[/?#])/;
+// Documentos legais e a página de exclusão de conta: qualquer pessoa lê, com ou sem login (a Play Store precisa abrir
+// a política e o link de exclusão sem entrar).
+const PAGINAS_ABERTAS = /^\/(termos|privacidade|excluir-conta)(?=$|[/?#])/;
 
 export function caminhoInternoSeguro(valor: string | null | undefined, padrao = "/"): string {
   if (typeof valor !== "string" || valor.length === 0 || valor.length > TAMANHO_MAXIMO) return padrao;
