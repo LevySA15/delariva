@@ -5,6 +5,7 @@ export type UserRole = "dono" | "professor" | "aluno" | "aluno_menor" | "respons
 export type FaixaCategoria = "adulto" | "infantil";
 export type StatusMensalidade = "pago" | "pendente" | "atrasado";
 export type CriterioAvaliacao = "tecnica" | "disciplina" | "assiduidade" | "condicionamento";
+export type StatusPedidoMatricula = "pendente" | "aceito" | "recusado";
 
 type Relationship = {
   foreignKeyName: string;
@@ -529,6 +530,46 @@ export interface Database {
           },
         ];
       };
+      pedidos_matricula: {
+        Row: {
+          id: string;
+          turma_id: string;
+          aluno_id: string;
+          status: StatusPedidoMatricula;
+          created_at: string;
+          decidido_por: string | null;
+          decidido_em: string | null;
+        };
+        // Só as funções do banco escrevem aqui (sem policy de escrita para o app).
+        Insert: Partial<Database["public"]["Tables"]["pedidos_matricula"]["Row"]> & {
+          turma_id: string;
+          aluno_id: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["pedidos_matricula"]["Row"]>;
+        Relationships: [
+          {
+            foreignKeyName: "pedidos_matricula_turma_id_fkey";
+            columns: ["turma_id"];
+            isOneToOne: false;
+            referencedRelation: "turmas";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "pedidos_matricula_aluno_id_fkey";
+            columns: ["aluno_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "pedidos_matricula_decidido_por_fkey";
+            columns: ["decidido_por"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       push_tokens: {
         Row: {
           id: string;
@@ -643,12 +684,42 @@ export interface Database {
         Args: Record<string, never>;
         Returns: undefined;
       };
+      situacao_checkin: {
+        Args: { p_turma_id: string };
+        Returns: {
+          turma_nome: string;
+          dias_semana: number[];
+          horario_inicio: string;
+          horario_fim: string;
+          situacao: string;
+        }[];
+      };
+      pedir_matricula: {
+        Args: { p_turma_id: string };
+        Returns: string;
+      };
+      pedidos_pendentes: {
+        Args: Record<string, never>;
+        Returns: {
+          pedido_id: string;
+          turma_id: string;
+          turma_nome: string;
+          aluno_nome: string;
+          aluno_menor: boolean;
+          created_at: string;
+        }[];
+      };
+      decidir_pedido: {
+        Args: { p_pedido_id: string; p_aceitar: boolean };
+        Returns: string;
+      };
     };
     Enums: {
       user_role: UserRole;
       faixa_categoria: FaixaCategoria;
       status_mensalidade: StatusMensalidade;
       criterio_avaliacao: CriterioAvaliacao;
+      status_pedido_matricula: StatusPedidoMatricula;
     };
   };
 }
