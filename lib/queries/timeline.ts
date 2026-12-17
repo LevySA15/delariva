@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { labelGrau } from "@/lib/domain";
+import { aparenciaDaFaixa } from "@/lib/graus";
 
 type DB = SupabaseClient<Database>;
 
@@ -10,6 +11,13 @@ export type TimelineEvento = {
   titulo: string;
   descricao?: string;
 };
+
+function tituloDaGraduacao(faixa: string, grau: number): string {
+  if (grau === 0) return `Graduado para faixa ${faixa}`;
+  const { etiqueta, descricao } = aparenciaDaFaixa(faixa, grau);
+  const coral = etiqueta ? ` — faixa ${descricao}` : "";
+  return `${labelGrau(grau)} na faixa ${faixa}${coral}`;
+}
 
 // Linha do tempo de marcos do perfil: gerada automaticamente a partir dos
 // dados existentes (entrada na academia + histórico de graduações), sem
@@ -24,7 +32,7 @@ export async function getLinhaDoTempo(supabase: DB, profileId: string, membroDes
   const eventos: TimelineEvento[] = (graduacoes ?? []).map((g) => ({
     data: g.data,
     tipo: "graduacao",
-    titulo: g.grau === 0 ? `Graduado para faixa ${g.faixa}` : `${labelGrau(g.grau)} na faixa ${g.faixa}`,
+    titulo: tituloDaGraduacao(g.faixa, g.grau),
   }));
 
   eventos.push({ data: membroDesde, tipo: "entrada", titulo: "Entrou na academia" });

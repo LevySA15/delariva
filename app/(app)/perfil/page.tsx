@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { Swords, Trophy, Wallet, Users, Award } from "lucide-react";
 import { requireProfile } from "@/lib/supabase/current-user";
 import { createClient } from "@/lib/supabase/server";
-import { ROLE_LABELS, STATUS_MENSALIDADE_LABELS, FAIXA_COR_HEX, labelVeterania, mesesDesde, type UserRole } from "@/lib/domain";
+import { ROLE_LABELS, STATUS_MENSALIDADE_LABELS, labelVeterania, mesesDesde, type UserRole } from "@/lib/domain";
+import { aparenciaDaFaixa } from "@/lib/graus";
 import { getFaixaAtual, getAlunoStats, getProfessorStats, getMensalidadeDoMes, getDependentes } from "@/lib/queries/dashboard";
 import { getTotalPresencas } from "@/lib/queries/frequencia";
 import { getRelacoesAluno, getColegasProfessor, getMembro } from "@/lib/queries/membros";
@@ -42,7 +43,7 @@ export default async function PerfilPage({
 
   const supabase = await createClient();
   const faixa = await getFaixaAtual(supabase, profile.id);
-  const corFaixa = faixa ? (FAIXA_COR_HEX[faixa.faixa] ?? null) : null;
+  const corFaixa = faixa ? aparenciaDaFaixa(faixa.faixa, faixa.grau).cor : null;
 
   const mesesNaFaixa = faixa ? mesesDesde(faixa.data) : 0;
 
@@ -242,7 +243,7 @@ async function DependentePerfil({ alunoId }: { alunoId: string }) {
     notFound();
   }
 
-  const corFaixa = membro.faixa ? (FAIXA_COR_HEX[membro.faixa.faixa] ?? null) : null;
+  const corFaixa = membro.faixa ? aparenciaDaFaixa(membro.faixa.faixa, membro.faixa.grau).cor : null;
   const timeline = await getLinhaDoTempo(supabase, alunoId, membro.membroDesde);
 
   return (

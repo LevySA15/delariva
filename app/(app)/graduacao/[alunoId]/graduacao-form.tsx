@@ -2,7 +2,8 @@
 
 import { useActionState, useState } from "react";
 import { registrarGraduacao, type FormState } from "./actions";
-import { faixasPorCategoria, GRAUS_POR_FAIXA, type FaixaCategoria } from "@/lib/domain";
+import { faixasPorCategoria, type FaixaCategoria } from "@/lib/domain";
+import { aparenciaDaFaixa, grausDaFaixa } from "@/lib/graus";
 import { Field, inputClass } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 
@@ -11,6 +12,8 @@ const initialState: FormState = { error: null };
 export function GraduacaoForm({ alunoId, categoriaPadrao }: { alunoId: string; categoriaPadrao: FaixaCategoria }) {
   const [state, formAction, pending] = useActionState(registrarGraduacao.bind(null, alunoId), initialState);
   const [categoria, setCategoria] = useState<FaixaCategoria>(categoriaPadrao);
+  const [faixa, setFaixa] = useState<string>(faixasPorCategoria(categoriaPadrao)[0]);
+  const [grau, setGrau] = useState(0);
   const hoje = new Date().toISOString().slice(0, 10);
 
   return (
@@ -23,7 +26,12 @@ export function GraduacaoForm({ alunoId, categoriaPadrao }: { alunoId: string; c
             id="faixa_categoria"
             name="faixa_categoria"
             value={categoria}
-            onChange={(e) => setCategoria(e.target.value as FaixaCategoria)}
+            onChange={(e) => {
+              const nova = e.target.value as FaixaCategoria;
+              setCategoria(nova);
+              setFaixa(faixasPorCategoria(nova)[0]);
+              setGrau(0);
+            }}
             className={inputClass}
           >
             <option value="adulto">Adulto</option>
@@ -32,7 +40,18 @@ export function GraduacaoForm({ alunoId, categoriaPadrao }: { alunoId: string; c
         </Field>
 
         <Field label="Faixa" htmlFor="faixa">
-          <select id="faixa" name="faixa" className={inputClass}>
+          <select
+            id="faixa"
+            name="faixa"
+            value={faixa}
+            onChange={(e) => {
+              const nova = e.target.value;
+              setFaixa(nova);
+              // trocar para uma faixa com menos graus não pode deixar um grau que ela não tem
+              if (!grausDaFaixa(categoria, nova).includes(grau)) setGrau(0);
+            }}
+            className={inputClass}
+          >
             {faixasPorCategoria(categoria).map((f) => (
               <option key={f} value={f}>
                 {f}
@@ -42,12 +61,21 @@ export function GraduacaoForm({ alunoId, categoriaPadrao }: { alunoId: string; c
         </Field>
 
         <Field label="Grau" htmlFor="grau">
-          <select id="grau" name="grau" defaultValue={0} className={inputClass}>
-            {GRAUS_POR_FAIXA.map((g) => (
-              <option key={g} value={g}>
-                {g}
-              </option>
-            ))}
+          <select
+            id="grau"
+            name="grau"
+            value={grau}
+            onChange={(e) => setGrau(Number(e.target.value))}
+            className={inputClass}
+          >
+            {grausDaFaixa(categoria, faixa).map((g) => {
+              const etiqueta = aparenciaDaFaixa(faixa, g).etiqueta;
+              return (
+                <option key={g} value={g}>
+                  {etiqueta ? `${g} (${etiqueta})` : g}
+                </option>
+              );
+            })}
           </select>
         </Field>
 
