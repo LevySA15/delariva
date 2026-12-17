@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { diaDaSemana, diasDesdeTimestamp, diasEntre, hojeISO, somarDias } from "./datas";
+import {
+  diaDaSemana,
+  diasDesdeTimestamp,
+  diasEntre,
+  formatarDataHoraBrasilia,
+  formatarDiaBrasilia,
+  hojeISO,
+  somarDias,
+} from "./datas";
 
 describe("hojeISO", () => {
   it("usa a data de Brasília, não a do servidor (UTC)", () => {
@@ -63,5 +71,32 @@ describe("diaDaSemana", () => {
   it("é uma data de calendário pura, sem depender do fuso", () => {
     expect(diaDaSemana("2027-01-01")).toBe(5); // sexta
     expect(diaDaSemana("2028-02-29")).toBe(2); // bissexto, terça
+  });
+});
+
+describe("formatarDiaBrasilia", () => {
+  it("instante depois das 21h em Brasília continua no dia de Brasília (UTC já virou o dia)", () => {
+    // 02:47 UTC de 17/12 = 23:47 de 16/12 em Brasília
+    expect(formatarDiaBrasilia("2026-12-17T02:47:00Z")).toBe("16 de dezembro de 2026");
+  });
+
+  it("data pura (YYYY-MM-DD) não muda de dia por causa do fuso", () => {
+    expect(formatarDiaBrasilia("2026-12-16")).toBe("16 de dezembro de 2026");
+    expect(formatarDiaBrasilia("2026-01-01")).toBe("1 de janeiro de 2026");
+  });
+
+  it("aceita outras opções, como só mês e ano", () => {
+    expect(formatarDiaBrasilia("2026-12-01T02:30:00Z", { month: "long", year: "numeric" })).toBe("novembro de 2026");
+    expect(formatarDiaBrasilia("2026-12-05", { month: "long", year: "numeric" })).toBe("dezembro de 2026");
+  });
+
+  it("formato curto dia/mês/ano", () => {
+    expect(formatarDiaBrasilia("2026-12-17T02:47:00Z", { day: "2-digit", month: "2-digit", year: "numeric" })).toBe("16/12/2026");
+  });
+});
+
+describe("formatarDataHoraBrasilia", () => {
+  it("mostra a hora de Brasília, não a do servidor", () => {
+    expect(formatarDataHoraBrasilia("2026-12-17T02:47:00Z")).toBe("16/12/2026, 23:47");
   });
 });

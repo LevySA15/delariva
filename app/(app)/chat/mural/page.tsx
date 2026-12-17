@@ -2,6 +2,7 @@ import { Megaphone } from "lucide-react";
 import { requireProfile } from "@/lib/supabase/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { listMural } from "@/lib/queries/chat";
+import { formatarDiaBrasilia } from "@/lib/datas";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -28,7 +29,7 @@ export default async function MuralPage() {
               <p className="font-semibold text-ink-950">{aviso.titulo}</p>
               <p className="mt-1 text-sm text-ink-900/60">{aviso.mensagem}</p>
               <p className="mt-2 text-xs text-ink-900/40">
-                {aviso.autor?.full_name ?? "Academia"} · {new Date(aviso.created_at).toLocaleDateString("pt-BR")}
+                {aviso.autor?.full_name ?? "Academia"} · {formatarDiaBrasilia(aviso.created_at, { day: "2-digit", month: "2-digit", year: "numeric" })}
               </p>
             </Card>
           ))}

@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { listTurmas } from "@/lib/queries/turmas";
 import { getHistoricoNotificacoes } from "@/lib/queries/notificacoes";
 import { TIPO_NOTIFICACAO_LABELS } from "@/lib/domain";
+import { formatarDataHoraBrasilia } from "@/lib/datas";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -43,7 +44,7 @@ export default async function NotificacoesPage() {
                 <p className="mt-1 text-sm text-ink-900/70">{n.corpo}</p>
                 <p className="mt-2 text-xs text-ink-900/40">
                   {n.autor?.full_name ? `por ${n.autor.full_name} · ` : "automática · "}
-                  {new Date(n.created_at).toLocaleString("pt-BR")}
+                  {formatarDataHoraBrasilia(n.created_at)}
                 </p>
               </Card>
             ))}
