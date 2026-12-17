@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { CRITERIOS_AVALIACAO, type FaixaCategoria } from "@/lib/domain";
+import { grauValido } from "@/lib/graus";
 
 export type FormState = { error: string | null };
 const ok: FormState = { error: null };
@@ -20,6 +21,9 @@ export async function registrarGraduacao(
 
   if (!faixa || !data) {
     return { error: "Selecione a faixa e a data da graduação." };
+  }
+  if (!grauValido(faixaCategoria, faixa, grau)) {
+    return { error: "Esse grau não existe para essa faixa." };
   }
 
   const supabase = await createClient();

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireProfile } from "@/lib/supabase/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { getGraduacaoDetalhada } from "@/lib/queries/graduacao";
+import { aparenciaDaFaixa } from "@/lib/graus";
 import { PrintButton } from "./print-button";
 
 export default async function CertificadoPage({
@@ -49,6 +50,9 @@ export default async function CertificadoPage({
               foi graduado(a) à faixa{" "}
               <span className="font-bold capitalize text-brand-700">{graduacao.faixa}</span>
               {graduacao.grau > 0 && <> · {graduacao.grau}º grau</>}
+              {aparenciaDaFaixa(graduacao.faixa, graduacao.grau).etiqueta && (
+                <> ({aparenciaDaFaixa(graduacao.faixa, graduacao.grau).descricao})</>
+              )}
             </p>
             <p className="mt-1 text-sm text-ink-900/50">em {dataFormatada}</p>
             {graduacao.observacao && <p className="mt-4 max-w-md text-sm italic text-ink-900/60">“{graduacao.observacao}”</p>}

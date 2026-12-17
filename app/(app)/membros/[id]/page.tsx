@@ -4,7 +4,8 @@ import { requireProfile } from "@/lib/supabase/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { getMembro } from "@/lib/queries/membros";
 import { getLinhaDoTempo } from "@/lib/queries/timeline";
-import { ROLE_LABELS, FAIXA_COR_HEX, type UserRole } from "@/lib/domain";
+import { ROLE_LABELS, type UserRole } from "@/lib/domain";
+import { aparenciaDaFaixa } from "@/lib/graus";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { Avatar } from "@/components/avatar";
@@ -22,7 +23,7 @@ export default async function MembroPage({ params }: { params: Promise<{ id: str
   const membro = await getMembro(supabase, id);
   if (!membro) notFound();
 
-  const corFaixa = membro.faixa ? (FAIXA_COR_HEX[membro.faixa.faixa] ?? null) : null;
+  const corFaixa = membro.faixa ? aparenciaDaFaixa(membro.faixa.faixa, membro.faixa.grau).cor : null;
   const souEu = membro.id === profile.id;
   const timeline = await getLinhaDoTempo(supabase, id, membro.membroDesde);
 
