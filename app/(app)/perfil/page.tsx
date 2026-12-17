@@ -11,6 +11,7 @@ import { listAlunosDoProfessor } from "@/lib/queries/graduacao";
 import { getLinhaDoTempo } from "@/lib/queries/timeline";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
+import { LinkButton } from "@/components/ui/button";
 import { StatCard } from "@/components/stat-card";
 import { FaixaBadge } from "@/components/ui/faixa-badge";
 import { Avatar } from "@/components/avatar";
@@ -103,6 +104,15 @@ export default async function PerfilPage({
       />
 
       <SenhaForm />
+
+      <Card className="max-w-md space-y-3 p-6">
+        <h2 className="font-display text-sm font-semibold uppercase tracking-wide text-ink-900/60">Meus dados</h2>
+        <p className="text-sm text-ink-900/70">Veja e baixe uma cópia de tudo o que o sistema guarda sobre você.</p>
+        <LinkButton href="/perfil/meus-dados" variant="secondary" className="w-full">
+          Ver e baixar meus dados
+        </LinkButton>
+      </Card>
+
       <ExcluirContaSecao />
     </div>
   );
