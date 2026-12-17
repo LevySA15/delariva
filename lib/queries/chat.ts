@@ -116,6 +116,7 @@ export async function listContatosDisponiveis(
       .from("profiles")
       .select("id, full_name, role")
       .in("role", ["aluno", "aluno_menor", "responsavel"])
+      .is("excluida_em", null)
       .order("full_name");
     outros = data ?? [];
   } else if (profile.role === "professor") {

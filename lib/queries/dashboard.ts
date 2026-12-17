@@ -21,7 +21,11 @@ export async function getDonoStats(supabase: DB) {
   const mesAtual = currentMonthStart();
 
   const [alunos, professores, turmasAtivas, mensalidadesPendentes] = await Promise.all([
-    supabase.from("profiles").select("id", { count: "exact", head: true }).in("role", ["aluno", "aluno_menor"]),
+    supabase
+      .from("profiles")
+      .select("id", { count: "exact", head: true })
+      .in("role", ["aluno", "aluno_menor"])
+      .is("excluida_em", null),
     supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "professor"),
     supabase.from("turmas").select("id", { count: "exact", head: true }).eq("ativo", true),
     supabase

@@ -94,6 +94,7 @@ export async function listAlunosAtivos(supabase: DB) {
     .from("profiles")
     .select("id, full_name, desconto_percentual")
     .in("role", ["aluno", "aluno_menor"])
+    .is("excluida_em", null)
     .order("full_name");
   return data ?? [];
 }

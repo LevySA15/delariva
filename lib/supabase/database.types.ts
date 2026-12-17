@@ -36,6 +36,8 @@ export interface Database {
           instagram: string | null;
           cidade: string | null;
           data_entrada: string | null;
+          /** Conta excluída pela própria pessoa (migration 0030): fica no banco anonimizada e some das listas. */
+          excluida_em: string | null;
           created_at: string;
           updated_at: string;
         };

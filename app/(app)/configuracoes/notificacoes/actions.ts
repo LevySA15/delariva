@@ -32,13 +32,17 @@ export async function enviarNotificacaoPersonalizada(
   let destinatarios: string[] = [];
 
   if (publico === "papel" && papel in ROLE_LABELS) {
-    const { data } = await supabase.from("profiles").select("id").eq("role", papel as UserRole);
+    const { data } = await supabase
+      .from("profiles")
+      .select("id")
+      .eq("role", papel as UserRole)
+      .is("excluida_em", null);
     destinatarios = (data ?? []).map((p) => p.id);
   } else if (publico === "turma" && turmaId) {
     const { data } = await supabase.from("matriculas").select("aluno_id").eq("turma_id", turmaId).eq("ativo", true);
     destinatarios = (data ?? []).map((m) => m.aluno_id);
   } else {
-    const { data } = await supabase.from("profiles").select("id").neq("id", user.id);
+    const { data } = await supabase.from("profiles").select("id").neq("id", user.id).is("excluida_em", null);
     destinatarios = (data ?? []).map((p) => p.id);
   }
 
