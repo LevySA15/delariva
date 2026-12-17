@@ -1,4 +1,5 @@
 import { MapPin, AtSign, CalendarDays } from "lucide-react";
+import { formatarDiaBrasilia } from "@/lib/datas";
 
 export function PerfilChips({
   cidade,
@@ -9,8 +10,7 @@ export function PerfilChips({
   instagram: string | null;
   membroDesde: string;
 }) {
-  const desdeIso = membroDesde.includes("T") ? membroDesde : `${membroDesde}T00:00:00`;
-  const desde = new Date(desdeIso).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  const desde = formatarDiaBrasilia(membroDesde, { month: "long", year: "numeric" });
   const handle = instagram?.replace(/^@/, "");
 
   return (

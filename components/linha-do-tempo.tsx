@@ -1,9 +1,9 @@
 import { LogIn, Award } from "lucide-react";
 import type { TimelineEvento } from "@/lib/queries/timeline";
+import { formatarDiaBrasilia } from "@/lib/datas";
 
 function formatarData(data: string): string {
-  const iso = data.includes("T") ? data : `${data}T00:00:00`;
-  return new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
+  return formatarDiaBrasilia(data, { day: "2-digit", month: "long", year: "numeric" });
 }
 
 export function LinhaDoTempo({ eventos }: { eventos: TimelineEvento[] }) {
