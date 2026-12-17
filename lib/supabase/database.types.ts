@@ -686,6 +686,10 @@ export interface Database {
         Args: Record<string, never>;
         Returns: undefined;
       };
+      recuperar_minha_conta: {
+        Args: Record<string, never>;
+        Returns: undefined;
+      };
       situacao_checkin: {
         Args: { p_turma_id: string };
         Returns: {

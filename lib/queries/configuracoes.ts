@@ -12,10 +12,11 @@ export async function listVinculos(supabase: DB) {
   const { data } = await supabase
     .from("responsaveis_alunos")
     .select(
-      "id, responsavel:profiles!responsaveis_alunos_responsavel_id_fkey(id, full_name), aluno:profiles!responsaveis_alunos_aluno_id_fkey(id, full_name)",
+      "id, responsavel:profiles!responsaveis_alunos_responsavel_id_fkey(id, full_name, excluida_em), aluno:profiles!responsaveis_alunos_aluno_id_fkey(id, full_name, excluida_em)",
     )
     .order("id");
-  return data ?? [];
+  // Vínculo com conta apagada (recuperável por 30 dias, 0031) não aparece na lista.
+  return (data ?? []).filter((v) => !v.responsavel?.excluida_em && !v.aluno?.excluida_em);
 }
 
 export async function listAlunosMenores(supabase: DB) {

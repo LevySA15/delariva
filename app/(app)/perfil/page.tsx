@@ -119,7 +119,7 @@ export default async function PerfilPage({
 }
 
 /**
- * "Excluir minha conta": mostra o formulário quando a exclusão está liberada, o motivo quando não está, e NADA se a
+ * "Apagar minha conta": mostra o formulário quando a exclusão está liberada, o motivo quando não está, e NADA se a
  * consulta falhar (ex.: migration 0029 ainda não aplicada), para não oferecer o que não funciona.
  */
 async function ExcluirContaSecao() {
@@ -132,7 +132,7 @@ async function ExcluirContaSecao() {
 
   return (
     <Card className="max-w-md space-y-3 p-6">
-      <h2 className="font-display text-sm font-semibold uppercase tracking-wide text-ink-900/60">Excluir minha conta</h2>
+      <h2 className="font-display text-sm font-semibold uppercase tracking-wide text-ink-900/60">Apagar minha conta</h2>
       <p className="text-sm text-ink-900/80">{mensagemDeBloqueio(motivo)}</p>
       <Link href="/excluir-conta" className="text-sm font-medium text-brand-600 hover:underline">
         Como funciona a exclusão

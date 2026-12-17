@@ -1,4 +1,5 @@
 -- Testes da migration 0029 (excluir a própria conta). Rodam com `montar.sh` num Postgres descartável.
+-- Desde a 0031 a anonimização só acontece no dia 30: onde o cenário olha o estado final, usa t.excluir_de_vez().
 -- Cada cenário é um bloco `do` com `assert`; qualquer falha derruba o psql (ON_ERROR_STOP).
 
 \ir ajudas.sql
@@ -40,9 +41,7 @@ begin
   insert into mensalidades (aluno_id, plano_id, mes_referencia, valor, status, data_pagamento)
     values (aluno, plano, date_trunc('month', current_date)::date, 100, 'pago', current_date);
 
-  perform t.como(aluno);
-  perform excluir_minha_conta();
-  perform t.admin();
+  perform t.excluir_de_vez(aluno); -- 0031: apagar e esperar os 30 dias da rotina diária (o dia 0 é testado em apagar-30-dias.test.sql)
 
   -- some o que é pessoal / de comunicação
   assert (select count(*) from mensagens_diretas where autor_id = aluno) = 0, 'DMs do aluno deveriam ter sumido';
@@ -188,7 +187,7 @@ begin
   perform t.admin();
   assert e = 'ok', 'a segunda chamada não pode falhar: ' || e;
   assert (select count(*) from contas_excluidas where user_id = a) = 1, 'só uma linha em contas_excluidas';
-  assert (select full_name from profiles where id = a) = 'Conta excluída', 'continua anonimizada';
+  assert (select excluida_em from profiles where id = a) is not null, 'continua apagada';
 end $$;
 
 -- ===========================================================================================================
@@ -229,9 +228,7 @@ declare
   menor uuid := t.usuario('Menor Excluindo', 'aluno_menor');
 begin
   insert into responsaveis_alunos (responsavel_id, aluno_id) values (resp, menor);
-  perform t.como(menor);
-  perform excluir_minha_conta();
-  perform t.admin();
+  perform t.excluir_de_vez(menor);
   assert (select count(*) from responsaveis_alunos where aluno_id = menor) = 0, 'vínculo do menor removido';
   assert (select full_name from profiles where id = resp) = 'Mae do Menor', 'responsável intacto';
   assert (select role from profiles where id = menor) = 'aluno_menor', 'papel do menor não muda';

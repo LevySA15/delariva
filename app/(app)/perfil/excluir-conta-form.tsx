@@ -17,11 +17,13 @@ export function ExcluirContaForm() {
       action={formAction}
       className="max-w-md space-y-4 rounded-lg border border-ink-900/10 bg-white p-6 shadow-sm"
     >
-      <h2 className="font-display text-sm font-semibold uppercase tracking-wide text-ink-900/60">Excluir minha conta</h2>
+      <h2 className="font-display text-sm font-semibold uppercase tracking-wide text-ink-900/60">Apagar minha conta</h2>
 
       <p className="text-sm text-ink-900/80">
-        Isto apaga o seu acesso e os seus dados pessoais, mensagens, matrículas, avaliações e graduações. Não dá para
-        desfazer. Mensalidades e pagamentos continuam registrados na academia, sem o seu nome.{" "}
+        Sua conta fica apagada por 30 dias: nesse prazo você pode entrar de novo e recuperá-la. Depois disso ela é
+        apagada para sempre, com seus dados pessoais, mensagens, matrículas, avaliações e graduações. As fotos de perfil
+        e de capa são apagadas já, e você sai das turmas. Mensalidades e pagamentos continuam registrados na academia,
+        sem o seu nome.{" "}
         <Link href="/excluir-conta" className="font-medium text-brand-600 hover:underline">
           Ver os detalhes
         </Link>
@@ -46,7 +48,7 @@ export function ExcluirContaForm() {
       {state.error && <p className="text-sm text-brand-700">{state.error}</p>}
 
       <Button type="submit" variant="danger" disabled={pending} className="w-full">
-        {pending ? "Excluindo..." : "Excluir minha conta definitivamente"}
+        {pending ? "Apagando..." : "Apagar minha conta"}
       </Button>
     </form>
   );

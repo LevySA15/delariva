@@ -64,4 +64,20 @@ begin
 exception when others then
   return sqlstate || ':' || sqlerrm;
 end $$;
+-- Recua a data da exclusão (e a marca do perfil) em `p_dias` dias: simula o tempo passando. Chamar como admin.
+create or replace function t.envelhecer(p_id uuid, p_dias int) returns void language plpgsql as $$
+begin
+  update contas_excluidas set excluida_em = excluida_em - make_interval(days => p_dias) where user_id = p_id;
+  update profiles set excluida_em = (select c.excluida_em from contas_excluidas c where c.user_id = p_id) where id = p_id;
+end $$;
+
+-- A pessoa apaga a conta, 31 dias passam e a rotina diária roda: o estado FINAL (anonimizado) da exclusão.
+create or replace function t.excluir_de_vez(p_id uuid) returns void language plpgsql as $$
+begin
+  perform t.como(p_id);
+  perform excluir_minha_conta();
+  perform t.admin();
+  perform t.envelhecer(p_id, 31);
+  perform finalizar_contas_apagadas();
+end $$;
 grant execute on all functions in schema t to public;
