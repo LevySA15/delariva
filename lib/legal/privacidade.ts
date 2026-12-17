@@ -254,7 +254,7 @@ export function politicaDePrivacidade(academia: DadosDaAcademia = ACADEMIA): Doc
           {
             tipo: "p",
             texto:
-              "Parte disso você faz sozinho no sistema: editar o perfil, trocar a senha e excluir a sua conta (menu Perfil, seção \"Excluir minha conta\"; o passo a passo está em /excluir-conta). Se a exclusão pelo app não estiver liberada (conta de professor ou de dono, responsável com aluno menor vinculado ou mensalidade em aberto) e para o resto, fale com a academia pelos canais de contato abaixo. Respondemos em até 15 dias. Se não ficar satisfeito, você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD). No caso de menores, os direitos são exercidos pelo responsável legal.",
+              "Parte disso você faz sozinho no sistema: editar o perfil, trocar a senha, ver e baixar uma cópia dos seus dados (menu Perfil, seção \"Meus dados\"; o arquivo informa o que ele não inclui, como dados de outras pessoas) e excluir a sua conta (menu Perfil, seção \"Excluir minha conta\"; o passo a passo está em /excluir-conta). Se a exclusão pelo app não estiver liberada (conta de professor ou de dono, responsável com aluno menor vinculado ou mensalidade em aberto) e para o resto, fale com a academia pelos canais de contato abaixo. Respondemos em até 15 dias. Se não ficar satisfeito, você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD). No caso de menores, os direitos são exercidos pelo responsável legal.",
           },
         ],
       },
