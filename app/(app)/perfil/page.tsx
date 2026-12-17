@@ -25,6 +25,7 @@ import { interpretarMotivo, mensagemDeBloqueio } from "@/lib/exclusao";
 import { AvatarUpload } from "./avatar-upload";
 import { CoverUpload } from "./cover-upload";
 import { RelacoesGrid } from "@/components/relacoes-grid";
+import { InstalarNoIphone } from "@/components/instalar-no-iphone";
 
 export default async function PerfilPage({
   searchParams,
@@ -102,6 +103,8 @@ export default async function PerfilPage({
         cidade={profile.cidade}
         dataEntrada={profile.data_entrada}
       />
+
+      <InstalarNoIphone />
 
       <SenhaForm />
 
