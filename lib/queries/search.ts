@@ -16,6 +16,7 @@ export async function searchGlobal(supabase: DB, query: string) {
       .from("profiles")
       .select("id, full_name, role")
       .in("role", ["aluno", "aluno_menor"])
+      .is("excluida_em", null)
       .ilike("full_name", `%${termo}%`)
       .limit(6),
     supabase.from("turmas").select("id, nome").ilike("nome", `%${termo}%`).limit(6),

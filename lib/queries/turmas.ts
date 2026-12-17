@@ -86,6 +86,7 @@ export async function listAlunos(supabase: DB) {
     .from("profiles")
     .select("id, full_name, role")
     .in("role", ["aluno", "aluno_menor"])
+    .is("excluida_em", null)
     .order("full_name");
   return data ?? [];
 }
