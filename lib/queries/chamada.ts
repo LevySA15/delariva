@@ -1,7 +1,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { diaDaSemana, hojeISO } from "@/lib/datas";
-import { aulasDeHoje, resumirChamada, type ResumoChamada, type TurmaParaChamada } from "@/lib/chamada";
+import {
+  aulasDeHoje,
+  contarDaChamada,
+  resumirChamada,
+  type ResumoChamada,
+  type TurmaParaChamada,
+} from "@/lib/chamada";
 
 type DB = SupabaseClient<Database>;
 
@@ -59,25 +65,22 @@ export async function getAulasDeHoje(
 
   const ids = turmas.map((t) => t.id);
   const [matriculas, aulasRegistradas] = await Promise.all([
-    supabase.from("matriculas").select("turma_id").in("turma_id", ids).eq("ativo", true),
-    supabase.from("aulas").select("turma_id, presencas(presente)").in("turma_id", ids).eq("data", hoje),
+    supabase.from("matriculas").select("turma_id, aluno_id").in("turma_id", ids).eq("ativo", true),
+    supabase.from("aulas").select("turma_id, presencas(aluno_id, presente)").in("turma_id", ids).eq("data", hoje),
   ]);
   if (matriculas.error) throw matriculas.error;
   if (aulasRegistradas.error) throw aulasRegistradas.error;
 
-  const matriculadosPorTurma = new Map<string, number>();
+  const matriculadosPorTurma = new Map<string, string[]>();
   for (const m of matriculas.data ?? []) {
-    matriculadosPorTurma.set(m.turma_id, (matriculadosPorTurma.get(m.turma_id) ?? 0) + 1);
+    matriculadosPorTurma.set(m.turma_id, [...(matriculadosPorTurma.get(m.turma_id) ?? []), m.aluno_id]);
   }
 
-  const presencasPorTurma = new Map<string, { registros: number; presentes: number }>();
+  const presencasPorTurma = new Map<string, { alunoId: string; presente: boolean }[]>();
   for (const aula of aulasRegistradas.data ?? []) {
-    const atual = presencasPorTurma.get(aula.turma_id) ?? { registros: 0, presentes: 0 };
-    for (const p of aula.presencas) {
-      atual.registros += 1;
-      if (p.presente) atual.presentes += 1;
-    }
-    presencasPorTurma.set(aula.turma_id, atual);
+    const lista = presencasPorTurma.get(aula.turma_id) ?? [];
+    for (const p of aula.presencas) lista.push({ alunoId: p.aluno_id, presente: p.presente });
+    presencasPorTurma.set(aula.turma_id, lista);
   }
 
   return {
@@ -85,9 +88,8 @@ export async function getAulasDeHoje(
     aulas: turmas.map((t) => ({
       ...t,
       resumo: resumirChamada({
-        matriculados: matriculadosPorTurma.get(t.id) ?? 0,
-        registros: presencasPorTurma.get(t.id)?.registros ?? 0,
-        presentes: presencasPorTurma.get(t.id)?.presentes ?? 0,
+        matriculados: (matriculadosPorTurma.get(t.id) ?? []).length,
+        ...contarDaChamada(matriculadosPorTurma.get(t.id) ?? [], presencasPorTurma.get(t.id) ?? []),
       }),
     })),
   };

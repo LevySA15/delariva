@@ -103,3 +103,23 @@ export function resumirChamada(entrada: {
   if (matriculados === 0) return { estado: "sem_alunos", presentes: 0, matriculados: 0 };
   return { estado: registros > 0 ? "registrada" : "pendente", presentes, matriculados };
 }
+
+/**
+ * Registros e presentes da aula de hoje, contando SÓ quem está matriculado agora. A presença de quem saiu depois de
+ * treinar (conta excluída, matrícula encerrada) fica no histórico, mas não entra no "N de M presentes" de hoje:
+ * sem isso o cartão mostrava "2 de 1 presente".
+ */
+export function contarDaChamada(
+  matriculadosIds: Iterable<string>,
+  presencas: readonly { alunoId: string; presente: boolean }[],
+): { registros: number; presentes: number } {
+  const matriculados = new Set(matriculadosIds);
+  let registros = 0;
+  let presentes = 0;
+  for (const p of presencas) {
+    if (!matriculados.has(p.alunoId)) continue;
+    registros += 1;
+    if (p.presente) presentes += 1;
+  }
+  return { registros, presentes };
+}

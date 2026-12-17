@@ -6,6 +6,7 @@ import {
   mesclarComServidor,
   planejarGravacao,
   resumirChamada,
+  contarDaChamada,
   textoPresentes,
   type ListaChamada,
   type TurmaParaChamada,
@@ -190,5 +191,33 @@ describe("mesclarComServidor", () => {
     mesclarComServidor(alunos, entrada, new Set(["b"]));
     expect([...entrada.marcados]).toEqual(["a"]);
     expect([...entrada.base]).toEqual([]);
+  });
+});
+
+describe("contarDaChamada", () => {
+  const matriculados = ["a", "b", "c"];
+
+  it("conta registros e presentes de quem está matriculado", () => {
+    const presencas = [
+      { alunoId: "a", presente: true },
+      { alunoId: "b", presente: false },
+    ];
+    expect(contarDaChamada(matriculados, presencas)).toEqual({ registros: 2, presentes: 1 });
+  });
+
+  it("presença de quem saiu da turma (conta excluída, matrícula encerrada) não entra: evita '2 de 1 presente'", () => {
+    const presencas = [
+      { alunoId: "a", presente: true },
+      { alunoId: "saiu", presente: true },
+    ];
+    expect(contarDaChamada(["a"], presencas)).toEqual({ registros: 1, presentes: 1 });
+  });
+
+  it("se só quem saiu tem registro, a chamada de quem ficou continua pendente (sem registros)", () => {
+    expect(contarDaChamada(["a"], [{ alunoId: "saiu", presente: true }])).toEqual({ registros: 0, presentes: 0 });
+  });
+
+  it("sem presenças devolve zeros", () => {
+    expect(contarDaChamada(matriculados, [])).toEqual({ registros: 0, presentes: 0 });
   });
 });
