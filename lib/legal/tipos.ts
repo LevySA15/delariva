@@ -9,7 +9,7 @@ export type Bloco =
 export type Secao = { id: string; titulo: string; blocos: Bloco[] };
 
 export type Documento = {
-  slug: "termos" | "privacidade";
+  slug: "termos" | "privacidade" | "excluir-conta";
   titulo: string;
   resumo: string;
   secoes: Secao[];

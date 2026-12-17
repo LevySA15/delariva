@@ -17,6 +17,9 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
             <Link href="/privacidade" className="text-white/60 hover:text-white hover:underline">
               Política de Privacidade
             </Link>
+            <Link href="/excluir-conta" className="text-white/60 hover:text-white hover:underline">
+              Excluir conta
+            </Link>
           </nav>
         </header>
         <main className="rounded-lg border border-white/10 bg-ink-900 p-5 shadow-2xl sm:p-10">{children}</main>

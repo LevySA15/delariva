@@ -7,6 +7,7 @@ import {
   textoDoForo,
   type DadosDaAcademia,
 } from "./academia";
+import { paginaDeExclusao } from "./exclusao";
 import { politicaDePrivacidade } from "./privacidade";
 import { termosDeUso } from "./termos";
 import type { Bloco, Documento } from "./tipos";
@@ -33,6 +34,7 @@ function textoCompleto(doc: Documento): string {
 const DOCUMENTOS: [string, (a?: DadosDaAcademia) => Documento][] = [
   ["termos de uso", termosDeUso],
   ["política de privacidade", politicaDePrivacidade],
+  ["página de exclusão de conta", paginaDeExclusao],
 ];
 
 describe("versão", () => {
@@ -154,6 +156,47 @@ describe("política de privacidade", () => {
   it("diz o que NÃO coleta e que não há rastreamento", () => {
     expect(texto).toMatch(/Não pedimos CPF/);
     expect(texto).toMatch(/cookies essenciais/i);
+  });
+});
+
+describe("página de exclusão de conta", () => {
+  const doc = paginaDeExclusao();
+  const texto = textoCompleto(doc);
+
+  it("é o documento 'excluir-conta' e tem os cinco blocos prometidos", () => {
+    expect(doc.slug).toBe("excluir-conta");
+    expect(doc.titulo).toBe("Excluir minha conta");
+    expect(doc.secoes.map((s) => s.id)).toEqual(["como-pedir", "o-que-apagamos", "o-que-mantemos", "quando-nao-da", "contato"]);
+  });
+
+  it("ensina o caminho dentro do app, com a palavra de confirmação", () => {
+    expect(texto).toMatch(/Perfil/);
+    expect(texto).toContain("Excluir minha conta");
+    expect(texto).toContain("EXCLUIR");
+    expect(texto).toMatch(/senha atual/i);
+  });
+
+  it("diz o que fica (financeiro e chamada) e que não identifica a pessoa", () => {
+    expect(texto).toMatch(/mensalidades/i);
+    expect(texto).toMatch(/prazo legal/i);
+    expect(texto).toMatch(/lista de presença/i);
+  });
+
+  it("explica os três casos em que a exclusão pelo app é bloqueada", () => {
+    expect(texto).toMatch(/professor/i);
+    expect(texto).toMatch(/aluno menor/i);
+    expect(texto).toMatch(/mensalidade em aberto/i);
+  });
+
+  it("a política de privacidade aponta para a exclusão pelo app em vez de mandar só ao contato", () => {
+    const politica = textoCompleto(politicaDePrivacidade());
+    expect(politica).toContain("Excluir minha conta");
+    expect(politica).toContain("/excluir-conta");
+    expect(politica).not.toMatch(/ou para pedir a exclusão da conta, fale com a academia/);
+  });
+
+  it("a versão dos documentos foi atualizada junto com o texto", () => {
+    expect(VERSAO_LEGAL >= "2026-12-15").toBe(true);
   });
 });
 

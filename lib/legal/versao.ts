@@ -2,7 +2,7 @@
  * Versão dos Termos de Uso e da Política de Privacidade (a data da última mudança). Aparece no topo das páginas e é
  * gravada no aceite do cadastro. Mudou o texto de forma relevante? Troque a data aqui.
  */
-export const VERSAO_LEGAL = "2026-12-14";
+export const VERSAO_LEGAL = "2026-12-16";
 
 const MESES = [
   "janeiro",
