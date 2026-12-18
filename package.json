@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "cap:sync": "cap sync android",
-    "cap:open": "cap open android"
+    "cap:open": "cap open android",
+    "apk": "bash scripts/gerar-apk.sh"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.1",
