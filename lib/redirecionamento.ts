@@ -7,9 +7,9 @@ const TELAS_PUBLICAS = ["login", "cadastro", "confirme-email", "esqueci-senha"];
 const TELAS_DE_AUTENTICACAO = new RegExp(`^/(${TELAS_PUBLICAS.join("|")})(?=$|[/?#])`);
 // Links que chegam por e-mail (ex.: /auth/confirmar).
 const LINKS_DE_AUTENTICACAO = /^\/auth(?=$|[/?#])/;
-// Documentos legais e a página de exclusão de conta: qualquer pessoa lê, com ou sem login (a Play Store precisa abrir
-// a política e o link de exclusão sem entrar).
-const PAGINAS_ABERTAS = /^\/(termos|privacidade|excluir-conta)(?=$|[/?#])/;
+// Documentos legais, a página de exclusão de conta e a de baixar o app: qualquer pessoa abre, com ou sem login (a Play
+// Store precisa abrir a política e o link de exclusão sem entrar; o aluno baixa o app antes de ter conta).
+const PAGINAS_ABERTAS = /^\/(termos|privacidade|excluir-conta|baixar-app)(?=$|[/?#])/;
 
 export function caminhoInternoSeguro(valor: string | null | undefined, padrao = "/"): string {
   if (typeof valor !== "string" || valor.length === 0 || valor.length > TAMANHO_MAXIMO) return padrao;
@@ -66,7 +66,7 @@ export type TipoDeRota = "publica" | "link-de-autenticacao" | "aberta" | "privad
 /**
  * Como o proxy trata o caminho. "publica": quem já tem sessão é mandado embora e quem não tem entra.
  * "link-de-autenticacao": nunca redireciona, nem logado nem deslogado (a pessoa vem de um e-mail e ainda vai clicar).
- * "aberta": Termos e Privacidade, também sem redirecionar nunca. "privada": exige sessão. `/redefinir-senha` é privada de propósito: só abre com a sessão criada pelo link do e-mail.
+ * "aberta": Termos, Privacidade, Excluir conta e Baixar o app, também sem redirecionar nunca. "privada": exige sessão. `/redefinir-senha` é privada de propósito: só abre com a sessão criada pelo link do e-mail.
  */
 export function tipoDeRota(pathname: string): TipoDeRota {
   if (LINKS_DE_AUTENTICACAO.test(pathname)) return "link-de-autenticacao";

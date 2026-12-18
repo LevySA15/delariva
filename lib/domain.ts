@@ -72,8 +72,6 @@ export const FAIXA_COR_HEX: Record<string, string> = {
   verde: "#16a34a",
 };
 
-export const GRAUS_POR_FAIXA = [0, 1, 2, 3, 4] as const;
-
 export function faixasPorCategoria(categoria: FaixaCategoria): readonly string[] {
   return categoria === "adulto" ? FAIXAS_ADULTO : FAIXAS_INFANTIL;
 }

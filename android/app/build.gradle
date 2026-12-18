@@ -1,5 +1,14 @@
 apply plugin: 'com.android.application'
 
+// Assinatura do APK de release. A chave e as senhas ficam FORA do repositório (que é público), em
+// ~/delariva-chaves/assinatura.properties (ou no arquivo apontado por DELARIVA_ASSINATURA).
+// Crie com scripts/criar-chave-apk.sh; gere o APK com `npm run apk`. Sem o arquivo, o release sai sem assinatura.
+def arquivoDeAssinatura = file(System.getenv("DELARIVA_ASSINATURA") ?: "${System.getProperty('user.home')}/delariva-chaves/assinatura.properties")
+def assinatura = new Properties()
+if (arquivoDeAssinatura.exists()) {
+    arquivoDeAssinatura.withInputStream { assinatura.load(it) }
+}
+
 android {
     namespace = "br.com.delariva.saj"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -16,8 +25,25 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (assinatura['storeFile']) {
+                storeFile file(assinatura['storeFile'])
+                storePassword assinatura['storePassword']
+                keyAlias assinatura['keyAlias']
+                keyPassword assinatura['keyPassword']
+            }
+        }
+    }
+    // O app é só uma janela para o site: a verificação de lint do release gasta memória e não acha nada útil.
+    lint {
+        checkReleaseBuilds = false
+    }
     buildTypes {
         release {
+            if (assinatura['storeFile']) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

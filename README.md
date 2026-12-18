@@ -126,6 +126,30 @@ publicada do site dentro de um WebView nativo do Android.
 `android/app/src/main/res/` (ver
 [docs do Capacitor](https://capacitorjs.com/docs/android/configuration)).
 
+### APK assinado para download direto (sem Play Store)
+
+A academia distribui o app por download direto: a página pública `/baixar-app` traz o botão e o passo a passo
+de instalação, e o arquivo é servido em `/delariva-saj.apk` (fica em `public/delariva-saj.apk`, assinado).
+
+```bash
+bash scripts/criar-chave-apk.sh   # UMA vez: cria ~/delariva-chaves/ (chave + senha, fora do repositório)
+npm run apk                       # sincroniza o Capacitor, gera o release assinado e copia para public/
+```
+
+- **Guarde uma cópia de `~/delariva-chaves/`** em lugar seguro. O Android só atualiza um app por cima se o
+  novo APK for assinado com a MESMA chave; sem ela, quem já instalou precisa desinstalar e instalar de novo.
+  O repositório é público: a chave e a senha nunca entram nele (`.gitignore` e um teste de guarda cobrem).
+- `npm run apk` roda o Gradle dentro de um teto de memória (2,8 GB, sem swap) e com um só trabalhador, porque o
+  PC de desenvolvimento tem 7 GB. Leva uns 6 minutos na primeira vez (baixa o Gradle e as dependências).
+  Exige Node 22 (o script procura no nvm), JDK 21 e o Android SDK em `~/Android/Sdk` (ou `ANDROID_HOME`).
+- O app só carrega `https://delarivasaj.vercel.app` (ver `capacitor.config.ts`): mudar de domínio exige gerar
+  e distribuir um APK novo. O conteúdo do sistema muda sem APK novo; só o próprio app (ícone, permissões, plugins)
+  precisa dele.
+- Para publicar uma versão nova: suba `versionCode` e `versionName` em `android/app/build.gradle`, ajuste
+  `VERSAO_DO_APK` em `lib/app-android.ts` (um teste confere), rode `npm run apk` e envie o APK novo no mesmo PR.
+- Não testado em celular de verdade: o APK foi conferido com `apksigner`/`aapt2` (assinatura v2, pacote
+  `br.com.delariva.saj`, não depurável, `minSdk` 24), mas a instalação e a abertura no aparelho não.
+
 ### iOS
 
 Ainda não configurado. Quando chegar a hora, basta rodar

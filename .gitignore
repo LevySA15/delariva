@@ -40,3 +40,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# chave que assina o APK do app Android: nunca no repositório (ele é público). Fica em ~/delariva-chaves/
+*.jks
+*.keystore
+assinatura.properties

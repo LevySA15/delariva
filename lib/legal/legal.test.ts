@@ -21,6 +21,9 @@ const COMPLETA: DadosDaAcademia = {
   cidadeDoForo: "Cidade Exemplo/UF",
 };
 
+// Dados que o dono ainda não informou: os textos precisam continuar corretos sem eles.
+const VAZIA: typeof COMPLETA = { nome: "DELARIVA" };
+
 function textoDoBloco(bloco: Bloco): string {
   if (bloco.tipo === "p") return bloco.texto;
   if (bloco.tipo === "lista") return bloco.itens.join("\n");
@@ -214,16 +217,17 @@ describe("página de exclusão de conta", () => {
 });
 
 describe("dados da academia", () => {
-  it("o padrão não inventa dados que só o dono tem", () => {
+  it("usa os dados que o dono informou e não inventa a razão social, que ele não passou", () => {
     expect(ACADEMIA.nome).toBe("DELARIVA");
+    expect(ACADEMIA.cnpj).toBe("33.364.329/0001-90");
+    expect(ACADEMIA.emailPrivacidade).toBe("delarivasaj@gmail.com");
+    expect(ACADEMIA.cidadeDoForo).toBe("Santo Antônio de Jesus/BA");
     expect(ACADEMIA.razaoSocial).toBeUndefined();
-    expect(ACADEMIA.cnpj).toBeUndefined();
-    expect(ACADEMIA.emailPrivacidade).toBeUndefined();
-    expect(ACADEMIA.cidadeDoForo).toBeUndefined();
   });
 
   it("identificação mostra razão social e CNPJ só quando existem", () => {
-    expect(identificacaoDoControlador(ACADEMIA)).toBe("A academia DELARIVA");
+    expect(identificacaoDoControlador({ nome: "DELARIVA" })).toBe("A academia DELARIVA");
+    expect(identificacaoDoControlador(ACADEMIA)).toBe("A academia DELARIVA (CNPJ 33.364.329/0001-90)");
     expect(identificacaoDoControlador(COMPLETA)).toBe(
       "A academia DELARIVA (Academia Delariva Ltda., CNPJ 00.000.000/0001-00)",
     );
@@ -233,17 +237,17 @@ describe("dados da academia", () => {
   });
 
   it("contato sem e-mail aponta para os canais oficiais; com e-mail usa o e-mail", () => {
-    const sem = textoDoBloco(blocoDeContato(ACADEMIA));
+    const sem = textoDoBloco(blocoDeContato(VAZIA));
     expect(sem).toMatch(/canais de contato oficiais/);
     expect(sem).not.toContain("@");
     const com = textoDoBloco(blocoDeContato(COMPLETA));
     expect(com).toContain("privacidade@exemplo.com.br");
     expect(textoDoBloco(blocoDoEncarregado(COMPLETA))).toContain("mesmo e-mail");
-    expect(textoDoBloco(blocoDoEncarregado(ACADEMIA))).toMatch(/indicado pela academia/);
+    expect(textoDoBloco(blocoDoEncarregado(VAZIA))).toMatch(/indicado pela academia/);
   });
 
   it("foro: sem cidade vale o domicílio do usuário; com cidade cita a cidade e preserva o consumidor", () => {
-    expect(textoDoForo(ACADEMIA)).toMatch(/domicílio/);
+    expect(textoDoForo(VAZIA)).toMatch(/domicílio/);
     const com = textoDoForo(COMPLETA);
     expect(com).toContain("Cidade Exemplo/UF");
     expect(com).toMatch(/domicílio/);

@@ -92,12 +92,18 @@ describe("tipoDeRota", () => {
     }
   });
 
+  it("a página de baixar o app abre sem login (o aluno baixa o app antes de ter conta)", () => {
+    for (const caminho of ["/baixar-app", "/baixar-app/", "/baixar-app?origem=whatsapp"]) {
+      expect(tipoDeRota(caminho)).toBe("aberta");
+    }
+  });
+
   it("criar a nova senha exige sessão (a do link do e-mail)", () => {
     expect(tipoDeRota("/redefinir-senha")).toBe("privada");
   });
 
   it("o resto é privado, inclusive nomes que só começam parecido", () => {
-    for (const caminho of ["/", "/aulas", "/checkin/abc", "/loginx", "/login-ajuda", "/cadastro-teste", "/authors", "/esqueci-senhas", "/termos-extra", "/privacidade2", "/excluir-conta-x", "/excluirconta"]) {
+    for (const caminho of ["/", "/aulas", "/checkin/abc", "/loginx", "/login-ajuda", "/cadastro-teste", "/authors", "/esqueci-senhas", "/termos-extra", "/privacidade2", "/excluir-conta-x", "/excluirconta", "/baixar-app-x", "/baixarapp"]) {
       expect(tipoDeRota(caminho)).toBe("privada");
     }
   });
