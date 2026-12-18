@@ -32,6 +32,8 @@ import { getReceitaMensal } from "@/lib/queries/financeiro";
 import { getAlunosEmRisco } from "@/lib/queries/risco";
 import { getAulasDeHoje } from "@/lib/queries/chamada";
 import { getPedidosPendentes } from "@/lib/queries/pedidos";
+import { getPrimeirosPassos } from "@/lib/queries/primeiros-passos";
+import { PrimeirosPassosCard } from "@/components/primeiros-passos-card";
 import { textoDoContador } from "@/lib/matricula";
 import { textoPresentes } from "@/lib/chamada";
 import { Badge } from "@/components/ui/badge";
@@ -45,6 +47,12 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-8">
       <PageHeader title={`Olá, ${profile.full_name.split(" ")[0]}`} subtitle={ROLE_LABELS[profile.role]} showBack={false} />
+
+      {profile.role === "dono" && (
+        <Suspense fallback={null}>
+          <PrimeirosPassos />
+        </Suspense>
+      )}
 
       {(profile.role === "dono" || profile.role === "professor") && (
         <Suspense fallback={null}>
@@ -85,6 +93,15 @@ export default async function DashboardPage() {
       </div>
     </div>
   );
+}
+
+// Guia do dono enquanto a academia está sendo montada (Pix, planos, turma, alunos, mensalidades). Some sozinho quando
+// os passos obrigatórios estão feitos; se alguma leitura falhar, também some (a tela não depende dele).
+async function PrimeirosPassos() {
+  const supabase = await createClient();
+  const resultado = await getPrimeirosPassos(supabase);
+  if (!resultado || resultado.completo) return null;
+  return <PrimeirosPassosCard {...resultado} />;
 }
 
 // Aviso para quem decide: alunos que escanearam o QR de uma turma e pediram para entrar. Some se não há pedidos
