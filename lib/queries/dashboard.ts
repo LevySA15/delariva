@@ -100,13 +100,14 @@ export async function getMensalidadeDoMes(supabase: DB, alunoId: string) {
 export async function getDependentes(supabase: DB, responsavelId: string) {
   const { data } = await supabase
     .from("responsaveis_alunos")
-    .select("aluno:profiles!responsaveis_alunos_aluno_id_fkey(id, full_name)")
+    .select("aluno:profiles!responsaveis_alunos_aluno_id_fkey(id, full_name, excluida_em)")
     .eq("responsavel_id", responsavelId);
 
-  const dependentes = (data ?? []).map((d) => d.aluno).filter(Boolean) as {
-    id: string;
-    full_name: string;
-  }[];
+  // O vínculo de um menor que apagou a conta fica durante os 30 dias de recuperação (0031), mas ele não aparece mais.
+  const dependentes = (data ?? [])
+    .map((d) => d.aluno)
+    .filter((aluno) => aluno && !aluno.excluida_em)
+    .map((aluno) => ({ id: aluno!.id, full_name: aluno!.full_name }));
 
   const comFaixa = await Promise.all(
     dependentes.map(async (dep) => ({

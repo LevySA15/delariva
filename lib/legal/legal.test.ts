@@ -174,7 +174,7 @@ describe("página de exclusão de conta", () => {
 
   it("ensina o caminho dentro do app, com a palavra de confirmação", () => {
     expect(texto).toMatch(/Perfil/);
-    expect(texto).toContain("Excluir minha conta");
+    expect(texto).toContain("Apagar minha conta");
     expect(texto).toContain("EXCLUIR");
     expect(texto).toMatch(/senha atual/i);
   });
@@ -193,13 +193,26 @@ describe("página de exclusão de conta", () => {
 
   it("a política de privacidade aponta para a exclusão pelo app em vez de mandar só ao contato", () => {
     const politica = textoCompleto(politicaDePrivacidade());
-    expect(politica).toContain("Excluir minha conta");
+    expect(politica).toContain("Apagar minha conta");
     expect(politica).toContain("/excluir-conta");
     expect(politica).not.toMatch(/ou para pedir a exclusão da conta, fale com a academia/);
   });
 
+  it("explica o prazo de 30 dias para recuperar, o que sai na hora e o que só no fim", () => {
+    expect(texto).toContain("30 dias");
+    expect(texto).toContain("Recuperar minha conta");
+    expect(texto).toMatch(/Na hora em que você apaga a conta/);
+    expect(texto).toMatch(/apaga para sempre/);
+  });
+
+  it("a política diz que a conta apagada fica guardada por 30 dias antes de ser apagada de vez", () => {
+    const politica = textoCompleto(politicaDePrivacidade());
+    expect(politica).toMatch(/fica guardada por 30 dias/);
+    expect(politica).toMatch(/apagada para sempre/);
+  });
+
   it("a versão dos documentos foi atualizada junto com o texto", () => {
-    expect(VERSAO_LEGAL >= "2026-12-15").toBe(true);
+    expect(VERSAO_LEGAL >= "2026-12-18").toBe(true);
   });
 });
 

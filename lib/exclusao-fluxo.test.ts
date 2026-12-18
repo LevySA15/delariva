@@ -12,7 +12,6 @@ function portas(sobrescrever: Partial<PortasDaExclusao> = {}) {
     listarFotos: async () => (chamadas.push("listar"), ["avatar.png", "cover.jpg"]),
     removerFotos: async (caminhos) => (chamadas.push(`remover:${caminhos.join(",")}`), true),
     excluirNoBanco: async () => (chamadas.push("banco"), { ok: true }),
-    encerrarSessao: async () => void chamadas.push("sessao"),
     ...sobrescrever,
   };
   return { p, chamadas };
@@ -21,10 +20,10 @@ function portas(sobrescrever: Partial<PortasDaExclusao> = {}) {
 const ENTRADA = { confirmacao: "EXCLUIR", senhaAtual: "segredo" };
 
 describe("executarExclusao", () => {
-  it("no caminho feliz faz tudo na ordem e devolve null (sem erro)", async () => {
+  it("no caminho feliz faz tudo na ordem e devolve null (sem erro); a sessão NÃO é encerrada: a pessoa vê o aviso e pode recuperar", async () => {
     const { p, chamadas } = portas();
     expect(await executarExclusao(p, "u1", ENTRADA)).toBeNull();
-    expect(chamadas).toEqual(["bloqueio", "senha", "listar", "remover:u1/avatar.png,u1/cover.jpg", "banco", "sessao"]);
+    expect(chamadas).toEqual(["bloqueio", "senha", "listar", "remover:u1/avatar.png,u1/cover.jpg", "banco"]);
   });
 
   it("aceita a confirmação digitada como no celular ('excluir ')", async () => {
@@ -77,14 +76,12 @@ describe("executarExclusao", () => {
     const { p, chamadas } = portas({ listarFotos: async () => null });
     expect(await executarExclusao(p, "u1", ENTRADA)).toBe("Não foi possível apagar suas fotos. Tente novamente.");
     expect(chamadas).not.toContain("banco");
-    expect(chamadas).not.toContain("sessao");
   });
 
   it("não conseguiu remover as fotos: para sem excluir a conta", async () => {
     const { p, chamadas } = portas({ removerFotos: async () => false });
     expect(await executarExclusao(p, "u1", ENTRADA)).toBe("Não foi possível apagar suas fotos. Tente novamente.");
     expect(chamadas).not.toContain("banco");
-    expect(chamadas).not.toContain("sessao");
   });
 
   it("sem fotos na pasta, nem tenta remover e exclui a conta", async () => {
@@ -100,17 +97,15 @@ describe("executarExclusao", () => {
     expect(chamadas).toContain("remover:u1/avatar.png");
   });
 
-  it("o banco recusou na hora (mensalidade lançada no meio): mostra o motivo e NÃO encerra a sessão", async () => {
-    const { p, chamadas } = portas({
+  it("o banco recusou na hora (mensalidade lançada no meio): mostra o motivo", async () => {
+    const { p } = portas({
       excluirNoBanco: async () => ({ ok: false, mensagem: "conta_nao_pode_ser_excluida:mensalidade_aberta" }),
     });
     expect(await executarExclusao(p, "u1", ENTRADA)).toMatch(/mensalidade em aberto/);
-    expect(chamadas).not.toContain("sessao");
   });
 
-  it("o banco falhou por outro motivo: erro genérico e a sessão continua", async () => {
-    const { p, chamadas } = portas({ excluirNoBanco: async () => ({ ok: false, mensagem: "permission denied" }) });
+  it("o banco falhou por outro motivo: erro genérico", async () => {
+    const { p } = portas({ excluirNoBanco: async () => ({ ok: false, mensagem: "permission denied" }) });
     expect(await executarExclusao(p, "u1", ENTRADA)).toBe("Não foi possível agora. Tente novamente em instantes.");
-    expect(chamadas).not.toContain("sessao");
   });
 });

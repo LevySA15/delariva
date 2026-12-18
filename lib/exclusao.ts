@@ -54,3 +54,36 @@ export function motivoDoErro(mensagem: string | undefined): MotivoDeBloqueio | n
   if (!mensagem?.startsWith(MENSAGEM_ERRO_PREFIXO)) return null;
   return interpretarMotivo(mensagem.slice(MENSAGEM_ERRO_PREFIXO.length)) ?? "desconhecido";
 }
+
+/**
+ * Quantos dias a pessoa tem para recuperar a conta que apagou. A migration 0031 faz a mesma conta
+ * (`prazo_para_recuperar_conta()`); `lib/contas-excluidas.test.ts` confere que os dois dizem o mesmo número.
+ */
+export const PRAZO_PARA_RECUPERAR_EM_DIAS = 30;
+
+const MS_POR_DIA = 24 * 60 * 60 * 1000;
+
+/** Último instante em que dá para recuperar, a partir de `profiles.excluida_em` (o instante em que a pessoa apagou). */
+export function limiteParaRecuperar(excluidaEm: string): Date {
+  return new Date(new Date(excluidaEm).getTime() + PRAZO_PARA_RECUPERAR_EM_DIAS * MS_POR_DIA);
+}
+
+export type SituacaoDaRecuperacao = { podeRecuperar: boolean; limite: Date; diasRestantes: number };
+
+/** Igual ao banco: recupera só ANTES do limite. `diasRestantes` arredonda para cima, então 23 horas ainda é "1 dia". */
+export function situacaoDaRecuperacao(excluidaEm: string, agora: Date = new Date()): SituacaoDaRecuperacao {
+  const limite = limiteParaRecuperar(excluidaEm);
+  const restante = limite.getTime() - agora.getTime();
+  return { podeRecuperar: restante > 0, limite, diasRestantes: Math.max(0, Math.ceil(restante / MS_POR_DIA)) };
+}
+
+export function rotuloDeDias(dias: number): string {
+  return dias === 1 ? "1 dia" : `${dias} dias`;
+}
+
+/** Texto da exceção que `recuperar_minha_conta()` levanta quando não dá mais (prazo vencido, já anonimizada ou nunca apagada). */
+export const ERRO_NAO_RECUPERAVEL = "conta_nao_recuperavel";
+
+export function prazoDeRecuperacaoAcabou(mensagem: string | undefined): boolean {
+  return mensagem?.includes(ERRO_NAO_RECUPERAVEL) ?? false;
+}

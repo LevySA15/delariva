@@ -2,11 +2,17 @@ import { describe, expect, it } from "vitest";
 import {
   caminhosDasFotos,
   confirmacaoValida,
+  ERRO_NAO_RECUPERAVEL,
   interpretarMotivo,
+  limiteParaRecuperar,
   MENSAGEM_ERRO_PREFIXO,
   mensagemDeBloqueio,
   motivoDoErro,
   PALAVRA_DE_CONFIRMACAO,
+  PRAZO_PARA_RECUPERAR_EM_DIAS,
+  prazoDeRecuperacaoAcabou,
+  rotuloDeDias,
+  situacaoDaRecuperacao,
   type MotivoDeBloqueio,
 } from "./exclusao";
 
@@ -95,5 +101,42 @@ describe("motivoDoErro", () => {
     expect(motivoDoErro("conta_nao_pode_ser_excluida:")).toBe("desconhecido");
     expect(motivoDoErro("permission denied")).toBeNull();
     expect(motivoDoErro(undefined)).toBeNull();
+  });
+});
+
+describe("prazo para recuperar a conta apagada", () => {
+  const APAGOU = "2026-12-17T15:00:00Z";
+
+  it("são 30 dias a partir do instante em que a pessoa apagou", () => {
+    expect(PRAZO_PARA_RECUPERAR_EM_DIAS).toBe(30);
+    expect(limiteParaRecuperar(APAGOU).toISOString()).toBe("2027-01-16T15:00:00.000Z");
+  });
+
+  it("no mesmo dia faltam 30 dias e dá para recuperar", () => {
+    const s = situacaoDaRecuperacao(APAGOU, new Date("2026-12-17T15:05:00Z"));
+    expect(s).toMatchObject({ podeRecuperar: true, diasRestantes: 30 });
+  });
+
+  it("conta os dias que faltam arredondando para cima (23 horas ainda é 1 dia)", () => {
+    expect(situacaoDaRecuperacao(APAGOU, new Date("2027-01-15T16:00:00Z"))).toMatchObject({ podeRecuperar: true, diasRestantes: 1 });
+    expect(situacaoDaRecuperacao(APAGOU, new Date("2027-01-01T15:00:00Z"))).toMatchObject({ podeRecuperar: true, diasRestantes: 15 });
+  });
+
+  it("no instante exato do limite e depois dele acabou (igual ao banco: só recupera antes do limite)", () => {
+    expect(situacaoDaRecuperacao(APAGOU, new Date("2027-01-16T15:00:00Z"))).toMatchObject({ podeRecuperar: false, diasRestantes: 0 });
+    expect(situacaoDaRecuperacao(APAGOU, new Date("2027-02-20T00:00:00Z"))).toMatchObject({ podeRecuperar: false, diasRestantes: 0 });
+  });
+
+  it("rotuloDeDias fala no singular e no plural", () => {
+    expect(rotuloDeDias(1)).toBe("1 dia");
+    expect(rotuloDeDias(30)).toBe("30 dias");
+    expect(rotuloDeDias(0)).toBe("0 dias");
+  });
+
+  it("reconhece o erro de 'não dá mais para recuperar' que a função do banco levanta", () => {
+    expect(ERRO_NAO_RECUPERAVEL).toBe("conta_nao_recuperavel");
+    expect(prazoDeRecuperacaoAcabou("conta_nao_recuperavel")).toBe(true);
+    expect(prazoDeRecuperacaoAcabou("permission denied")).toBe(false);
+    expect(prazoDeRecuperacaoAcabou(undefined)).toBe(false);
   });
 });

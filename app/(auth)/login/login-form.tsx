@@ -16,16 +16,10 @@ export function LoginForm() {
   // Para onde voltar depois de entrar (ex.: o check-in do QR). A ação confere que é um caminho interno.
   const parametros = useSearchParams();
   const next = parametros.get("next") ?? "";
-  const contaExcluida = parametros.get("conta") === "excluida";
 
   return (
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="next" value={next} />
-      {contaExcluida && (
-        <p role="status" className="rounded-md border border-white/10 bg-ink-950 p-3 text-sm text-white/70">
-          Sua conta foi excluída e seus dados pessoais foram apagados.
-        </p>
-      )}
       <h2 className="font-display text-lg font-semibold uppercase tracking-wide text-white">Entrar</h2>
 
       <div className="space-y-1.5">

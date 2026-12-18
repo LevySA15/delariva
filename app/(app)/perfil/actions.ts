@@ -128,7 +128,9 @@ export async function trocarSenha(
 }
 
 /**
- * Exclui a conta de quem está logado (anonimização feita pela função `excluir_minha_conta()` da migration 0029).
+ * Apaga a conta de quem está logado: ela fica "apagada" por 30 dias e dá para recuperar (`excluir_minha_conta()`,
+ * migration 0031); a anonimização definitiva é a rotina diária do banco. A pessoa continua logada e cai na tela
+ * /conta-apagada, que explica o prazo e oferece "Recuperar minha conta".
  * A ordem das operações está em `lib/exclusao-fluxo.ts`; aqui só se liga cada passo ao Supabase.
  */
 export async function excluirConta(
@@ -168,9 +170,6 @@ export async function excluirConta(
         const { error } = await supabase.rpc("excluir_minha_conta");
         return error ? { ok: false, mensagem: error.message } : { ok: true };
       },
-      encerrarSessao: async () => {
-        await supabase.auth.signOut();
-      },
     },
     userId,
     { confirmacao: formData.get("confirmacao"), senhaAtual: String(formData.get("atual") ?? "") },
@@ -181,5 +180,5 @@ export async function excluirConta(
   }
 
   // Fora de try/catch: redirect() funciona levantando uma exceção especial.
-  redirect("/login?conta=excluida");
+  redirect("/conta-apagada");
 }
