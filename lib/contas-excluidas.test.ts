@@ -15,6 +15,7 @@ const LISTAS: { arquivo: string; funcao: string; o_que: string }[] = [
   { arquivo: "lib/queries/turmas.ts", funcao: "listAlunos", o_que: "alunos para matricular em turma" },
   { arquivo: "lib/queries/chat.ts", funcao: "listContatosDisponiveis", o_que: "contatos do chat do dono" },
   { arquivo: "lib/queries/search.ts", funcao: "searchGlobal", o_que: "busca global" },
+  { arquivo: "lib/queries/primeiros-passos.ts", funcao: "getPrimeirosPassos", o_que: "contagem de professores do cartão Primeiros passos" },
   { arquivo: "lib/queries/configuracoes.ts", funcao: "listUsuarios", o_que: "Configurações > Usuários" },
   { arquivo: "lib/queries/configuracoes.ts", funcao: "listAlunosMenores", o_que: "menores para vincular" },
   { arquivo: "lib/queries/configuracoes.ts", funcao: "listResponsaveis", o_que: "responsáveis para vincular" },

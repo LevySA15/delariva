@@ -17,8 +17,12 @@ export type DadosDaAcademia = {
   cidadeDoForo?: string;
 };
 
+// Informados pelo dono em 17/12/2026. A razão social NÃO foi informada: fica de fora até ele passar (o texto usa só o CNPJ).
 export const ACADEMIA: DadosDaAcademia = {
   nome: "DELARIVA",
+  cnpj: "33.364.329/0001-90",
+  emailPrivacidade: "delarivasaj@gmail.com",
+  cidadeDoForo: "Santo Antônio de Jesus/BA",
 };
 
 /** "A academia DELARIVA" ou "A academia DELARIVA (Razão Social Ltda., CNPJ 00.000.000/0000-00)". */
